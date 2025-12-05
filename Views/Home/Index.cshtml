@@ -1,0 +1,106 @@
+﻿@{
+    ViewData["Title"] = "Inicio";
+}
+
+<!-- Hero Section -->
+<section class="hero-section d-flex align-items-center" style="background-image: url('/assets/hero-agro.jpg'); height: 600px;">
+    <div class="hero-overlay"></div>
+    <div class="container hero-content text-center">
+        <h1 class="display-3 fw-bold mb-4 text-white">Alquila maquinaria agrícola<br>fácil y rápido.</h1>
+        <p class="lead text-white-50 mb-5 fs-4">Conectamos a dueños de maquinaria con productores que la necesitan.</p>
+        <div class="d-flex justify-content-center gap-3">
+            <a asp-controller="Machines" asp-action="Index" class="btn btn-primary btn-lg px-5 py-3 shadow-soft">Explorar Maquinaria</a>
+            <a asp-controller="Account" asp-action="Register" class="btn btn-outline-light btn-lg px-5 py-3">Publicar Máquina</a>
+        </div>
+    </div>
+</section>
+
+<!-- Benefits Section -->
+<section class="py-5">
+    <div class="container py-5">
+        <div class="row g-4 text-center">
+            <div class="col-md-3">
+                <div class="p-4 rounded-xl bg-white shadow-sm h-100">
+                    <i class="bi bi-geo-alt text-primary display-4 mb-3"></i>
+                    <h5 class="fw-bold">Maquinaria Cercana</h5>
+                    <p class="text-muted mb-0">Encuentra equipos disponibles en tu zona geográfica.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-4 rounded-xl bg-white shadow-sm h-100">
+                    <i class="bi bi-shield-check text-primary display-4 mb-3"></i>
+                    <h5 class="fw-bold">Seguridad</h5>
+                    <p class="text-muted mb-0">Usuarios verificados y transacciones seguras.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-4 rounded-xl bg-white shadow-sm h-100">
+                    <i class="bi bi-lightning text-primary display-4 mb-3"></i>
+                    <h5 class="fw-bold">Reserva Rápida</h5>
+                    <p class="text-muted mb-0">Proceso de alquiler simplificado y sin burocracia.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="p-4 rounded-xl bg-white shadow-sm h-100">
+                    <i class="bi bi-star text-primary display-4 mb-3"></i>
+                    <h5 class="fw-bold">Calidad Garantizada</h5>
+                    <p class="text-muted mb-0">Reseñas reales de otros productores.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <h2 class="fw-bold text-center mb-5">Categorías Destacadas</h2>
+        <div class="row g-4">
+            <div class="col-md-3">
+                <a href="@Url.Action("Index", "Machines", new { category = 1 })" class="card category-card shadow-sm">
+                    <img src="~/assets/hero-agro.jpg" alt="Cosecha"> <!-- Placeholder -->
+                    <div class="category-overlay">
+                        <h4 class="mb-0 fw-bold">Cosecha</h4>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="@Url.Action("Index", "Machines", new { category = 2 })" class="card category-card shadow-sm">
+                    <img src="~/assets/hero-agro.jpg" alt="Siembra"> <!-- Placeholder -->
+                    <div class="category-overlay">
+                        <h4 class="mb-0 fw-bold">Siembra</h4>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="@Url.Action("Index", "Machines", new { category = 0 })" class="card category-card shadow-sm">
+                    <img src="~/assets/hero-agro.jpg" alt="Preparación"> <!-- Placeholder -->
+                    <div class="category-overlay">
+                        <h4 class="mb-0 fw-bold">Preparación</h4>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="@Url.Action("Index", "Machines", new { category = 3 })" class="card category-card shadow-sm">
+                    <img src="~/assets/hero-agro.jpg" alt="Fumigación"> <!-- Placeholder -->
+                    <div class="category-overlay">
+                        <h4 class="mb-0 fw-bold">Fumigación</h4>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5 bg-light">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <h2 class="fw-bold mb-4">¿Eres proveedor?</h2>
+                <p class="lead text-muted mb-5">Publica tu maquinaria y genera ingresos extra cuando no la estés utilizando. Únete a la red más grande de maquinaria agrícola.</p>
+                <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg px-5 py-3 shadow-soft">Comenzar Ahora</a>
+            </div>
+        </div>
+    </div>
+</section>

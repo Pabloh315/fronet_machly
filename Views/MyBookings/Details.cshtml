@@ -1,0 +1,80 @@
+@model Machly.Web.ViewModels.BookingViewModel
+@using Machly.Web.Enums
+@{
+    ViewData["Title"] = "Detalle de Reserva";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none text-muted">Mis Reservas</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Reserva #@Model.Id</li>
+                </ol>
+            </nav>
+
+            <div class="card shadow-sm border-0 overflow-hidden">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold">Reserva #@Model.Id</h5>
+                    @{
+                        var statusBadgeClass = Model.Status switch
+                        {
+                            (int)BookingStatus.Pending => "bg-warning text-dark",
+                            (int)BookingStatus.Confirmed => "bg-success",
+                            (int)BookingStatus.Canceled => "bg-danger",
+                            (int)BookingStatus.Finished => "bg-info",
+                            _ => "bg-secondary"
+                        };
+                        var statusText = ((BookingStatus)Model.Status).ToString();
+                    }
+                    <span class="badge @statusBadgeClass fs-6 px-3 py-2">@statusText</span>
+                </div>
+                
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-4 pb-4 border-bottom">
+                        <img src="@(string.IsNullOrEmpty(Model.MachinePhoto) ? "/assets/hero-agro.jpg" : Model.MachinePhoto)" class="rounded object-fit-cover me-4" width="100" height="100" alt="@Model.MachineTitle">
+                        <div>
+                            <h4 class="fw-bold mb-1">@Model.MachineTitle</h4>
+                            <p class="text-muted mb-0">Proveedor: <span class="fw-medium text-dark">@Model.ProviderName</span></p>
+                        </div>
+                    </div>
+
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <label class="text-muted small fw-bold text-uppercase">Fecha Inicio</label>
+                            <p class="fs-5 fw-medium mb-0">@Model.StartDate</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small fw-bold text-uppercase">Fecha Fin</label>
+                            <p class="fs-5 fw-medium mb-0">@Model.EndDate</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small fw-bold text-uppercase">Total Pagado</label>
+                            <p class="fs-4 fw-bold text-primary mb-0">$@Model.TotalPrice</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small fw-bold text-uppercase">Fecha de Creación</label>
+                            <p class="text-dark mb-0">@Model.CreatedAt.ToShortDateString()</p>
+                        </div>
+                    </div>
+
+                    @if (Model.Status == (int)BookingStatus.Pending || Model.Status == (int)BookingStatus.Confirmed)
+                    {
+                        <div class="alert alert-light border border-info d-flex align-items-center" role="alert">
+                            <i class="bi bi-info-circle-fill text-info fs-4 me-3"></i>
+                            <div>
+                                <strong>¿Necesitas ayuda?</strong>
+                                <p class="mb-0 small">Para cancelar o modificar esta reserva, contacta directamente al proveedor o a nuestro soporte.</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="card-footer bg-light py-3 text-end">
+                    <a asp-controller="Machines" asp-action="Details" asp-route-id="@Model.MachineId" class="btn btn-outline-primary btn-sm">Ver Máquina</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

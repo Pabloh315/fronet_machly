@@ -1,0 +1,11 @@
+  Determinando los proyectos que se van a restaurar...
+  Se ha restaurado c:\Users\PC\source\repos\Machily_Definitivo\Machly.Web\Machly.Web.csproj (en 101 ms).
+  Machly.Web -> c:\Users\PC\source\repos\Machily_Definitivo\Machly.Web\bin\Debug\net8.0\Machly.Web.dll
+
+Compilación correcta.
+    0 Advertencia(s)
+    0 Errores
+
+Tiempo transcurrido 00:00:05.94
+
+Hay actualizaciones de carga de trabajo disponibles. Ejecute "dotnet workload list" para obtener más información.

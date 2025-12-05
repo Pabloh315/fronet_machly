@@ -1,0 +1,180 @@
+@model Machly.Web.ViewModels.EditUserViewModel
+@{
+    ViewData["Title"] = "Editar Usuario";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<!-- Breadcrumbs -->
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Admin" asp-action="Dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item"><a asp-controller="AdminUsers" asp-action="Index">Usuarios</a></li>
+        <li class="breadcrumb-item"><a asp-action="Details" asp-route-id="@Model.Id">Detalles</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Editar</li>
+    </ol>
+</nav>
+
+<!-- Success/Error Messages -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-circle me-2"></i>@TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Editar Usuario</h2>
+        <p class="text-muted mb-0">Modifica la información del usuario</p>
+    </div>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-2"></i>Cancelar
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- Form Card -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="PhotoUrl" />
+
+                    <!-- Información Personal -->
+                    <h5 class="fw-bold mb-4">Información Personal</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="Name" class="form-label fw-bold">
+                                <i class="bi bi-person me-1"></i>Nombre <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="Name" class="form-control" />
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Lastname" class="form-label fw-bold">
+                                Apellido <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="Lastname" class="form-control" />
+                            <span asp-validation-for="Lastname" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label fw-bold">
+                                <i class="bi bi-envelope me-1"></i>Email <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="Email" type="email" class="form-control" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Phone" class="form-label fw-bold">
+                                <i class="bi bi-telephone me-1"></i>Teléfono
+                            </label>
+                            <input asp-for="Phone" class="form-control" />
+                            <span asp-validation-for="Phone" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Rol y Estado -->
+                    <h5 class="fw-bold mb-4">Rol y Estado</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="Role" class="form-label fw-bold">
+                                <i class="bi bi-shield-check me-1"></i>Rol <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="Role" class="form-select">
+                                <option value="0">Administrador</option>
+                                <option value="1">Proveedor</option>
+                                <option value="2">Arrendador</option>
+                            </select>
+                            <span asp-validation-for="Role" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Verified" class="form-label fw-bold">
+                                <i class="bi bi-check-circle me-1"></i>Estado de Verificación
+                            </label>
+                            <div class="form-check form-switch mt-2">
+                                <input asp-for="Verified" class="form-check-input" type="checkbox" role="switch" id="verifiedSwitch">
+                                <label class="form-check-label" for="verifiedSwitch">
+                                    @(Model.Verified ? "Verificado" : "Pendiente")
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Foto de Perfil -->
+                    <h5 class="fw-bold mb-4">Foto de Perfil</h5>
+                    <div class="mb-4">
+                        @if (!string.IsNullOrEmpty(Model.PhotoUrl))
+                        {
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Foto Actual</label>
+                                <div>
+                                    <img src="@Model.PhotoUrl" alt="Foto actual" class="rounded-circle border" style="width: 100px; height: 100px; object-fit: cover;">
+                                </div>
+                            </div>
+                        }
+                        <label asp-for="Photo" class="form-label fw-bold">
+                            <i class="bi bi-camera me-1"></i>Actualizar Foto
+                        </label>
+                        <input asp-for="Photo" type="file" class="form-control" accept="image/*" />
+                        <small class="text-muted">Formatos permitidos: JPG, PNG, GIF. Tamaño máximo: 5MB</small>
+                        <span asp-validation-for="Photo" class="text-danger small d-block"></span>
+                    </div>
+
+                    <!-- Validation Summary -->
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle me-2"></i>Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-2"></i>Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Card -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3">Información</h5>
+                <div class="mb-3">
+                    <label class="small text-muted fw-bold text-uppercase mb-1 d-block">ID de Usuario</label>
+                    <p class="font-monospace text-muted mb-0 small">@Model.Id</p>
+                </div>
+                <div class="alert alert-info mb-0">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <small>Los campos marcados con <span class="text-danger">*</span> son obligatorios.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        // Actualizar el label del switch cuando cambie
+        document.getElementById('verifiedSwitch')?.addEventListener('change', function() {
+            const label = this.nextElementSibling;
+            if (label) {
+                label.textContent = this.checked ? 'Verificado' : 'Pendiente';
+            }
+        });
+    </script>
+}

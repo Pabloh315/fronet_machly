@@ -1,0 +1,164 @@
+@model IEnumerable<Machly.Web.ViewModels.MachineViewModel>
+@{
+    ViewData["Title"] = "Gestión de Máquinas";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid px-4 py-4">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-circle me-2"></i>@TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">Gestión de Máquinas</h2>
+        <a asp-action="Create" class="btn btn-primary shadow-sm">
+            <i class="bi bi-plus-lg me-2"></i>Nueva Máquina
+        </a>
+    </div>
+
+    <!-- Filters -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold small text-muted">Categoría</label>
+                    <select name="category" class="form-select" onchange="this.form.submit()">
+                        <option value="" selected="@(ViewBag.SelectedCategory == null)">Todos</option>
+                        @if (ViewBag.Categories != null)
+                        {
+                            @foreach (var cat in ViewBag.Categories)
+                            {
+                                var value = cat.Item1;
+                                var name = cat.Item2;
+                                var isSelected = ViewBag.SelectedCategory != null && ViewBag.SelectedCategory == value;
+                                <option value="@value" selected="@isSelected">@name</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold small text-muted">ID Proveedor</label>
+                    <input type="text" name="providerId" class="form-control" placeholder="ID del proveedor..." value="@ViewBag.SelectedProviderId">
+                </div>
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">Filtrar</button>
+                    <a href="@Url.Action("Index")" class="btn btn-outline-secondary">Limpiar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card shadow-sm border-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4 py-3">Máquina</th>
+                        <th class="py-3">Tipo</th>
+                        <th class="py-3">Categoría</th>
+                        <th class="py-3">Precio/Día</th>
+                        <th class="py-3">Proveedor</th>
+                        <th class="text-end pe-4 py-3">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        @if (item.Photos != null && item.Photos.Any() && !string.IsNullOrEmpty(item.Photos.First()))
+                                        {
+                                            <img src="@item.Photos.First()" class="rounded object-fit-cover me-3" width="48" height="48" alt="@item.Title" />
+                                        }
+                                        else
+                                        {
+                                            <div class="bg-light rounded d-flex align-items-center justify-content-center me-3" style="width: 48px; height: 48px;">
+                                                <i class="bi bi-image text-muted"></i>
+                                            </div>
+                                        }
+                                        <div>
+                                            <h6 class="mb-0 fw-bold text-dark">@item.Title</h6>
+                                            <small class="text-muted">ID: @item.Id</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="badge bg-light text-dark border">Agrícola</span></td>
+                                <td><span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-10">@item.Category</span></td>
+                                <td class="fw-bold text-dark-green">Bs. @item.PricePerDay.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)</td>
+                                <td>
+                                    <div class="d-flex flex-column">
+                                        <span class="fw-bold text-dark">@item.ProviderName</span>
+                                        <small class="text-muted" style="font-size: 0.75rem;">@item.ProviderId</small>
+                                    </div>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group">
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary border-0" title="Editar"><i class="bi bi-pencil"></i></a>
+                                        <a asp-controller="Machines" asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info border-0" title="Detalles"><i class="bi bi-eye"></i></a>
+                                        <button type="button" class="btn btn-sm btn-outline-danger border-0" onclick="confirmDelete('@item.Id', '@item.Title')" title="Eliminar"><i class="bi bi-trash"></i></button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">No se encontraron máquinas.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function confirmDelete(id, title) {
+            // Set modal content
+            document.getElementById('deleteModalMessage').textContent = `¿Está seguro de eliminar la máquina "${title}"?`;
+            
+            // Set confirm action
+            document.getElementById('confirmDeleteBtn').onclick = function() {
+                // Call API
+                fetch(`/AdminMachines/Delete/${id}`, { method: 'POST' })
+                    .then(response => {
+                        if (response.ok) {
+                            // Show toast
+                            document.getElementById('toastMessage').textContent = `Máquina "${title}" eliminada correctamente.`;
+                            var toast = new bootstrap.Toast(document.getElementById('liveToast'));
+                            toast.show();
+                            
+                            // Close modal
+                            var modal = bootstrap.Modal.getInstance(document.getElementById('deleteConfirmModal'));
+                            modal.hide();
+                            
+                            // Reload page after delay
+                            setTimeout(() => window.location.reload(), 1500);
+                        } else {
+                            alert("Error al eliminar.");
+                        }
+                    });
+            };
+            
+            // Show modal
+            var modal = new bootstrap.Modal(document.getElementById('deleteConfirmModal'));
+            modal.show();
+        }
+    </script>
+}

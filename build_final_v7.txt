@@ -1,0 +1,13 @@
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+c:\Users\PC\source\repos\Machily_Definitivo\Machly.Web\Controllers\AdminController.cs(34,29): error CS9035: El miembro requerido 'DashboardViewModel.Stats' debe establecerse en el inicializador de objeto o constructor de atributos. [c:\Users\PC\source\repos\Machily_Definitivo\Machly.Web\Machly.Web.csproj]
+
+ERROR al compilar.
+
+c:\Users\PC\source\repos\Machily_Definitivo\Machly.Web\Controllers\AdminController.cs(34,29): error CS9035: El miembro requerido 'DashboardViewModel.Stats' debe establecerse en el inicializador de objeto o constructor de atributos. [c:\Users\PC\source\repos\Machily_Definitivo\Machly.Web\Machly.Web.csproj]
+    0 Advertencia(s)
+    1 Errores
+
+Tiempo transcurrido 00:00:01.85
+
+Hay actualizaciones de carga de trabajo disponibles. Ejecute "dotnet workload list" para obtener más información.

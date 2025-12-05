@@ -1,0 +1,185 @@
+@model IEnumerable<Machly.Web.ViewModels.BookingViewModel>
+@using Machly.Web.Enums
+@{
+    ViewData["Title"] = "Reservas de Mis Máquinas";
+    Layout = "~/Views/Shared/_ProviderLayout.cshtml";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Reservas de Mis Máquinas</h2>
+            <p class="text-muted">Gestiona las reservas de tus máquinas</p>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-circle me-2"></i>@TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs mb-4" id="bookingsTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="pendientes-tab" data-bs-toggle="tab" data-bs-target="#pendientes" type="button" role="tab">
+                Pendientes <span class="badge bg-warning ms-2">@(ViewBag.Pendientes?.Count ?? 0)</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="confirmadas-tab" data-bs-toggle="tab" data-bs-target="#confirmadas" type="button" role="tab">
+                Confirmadas <span class="badge bg-info ms-2">@(ViewBag.Confirmadas?.Count ?? 0)</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="finalizadas-tab" data-bs-toggle="tab" data-bs-target="#finalizadas" type="button" role="tab">
+                Finalizadas <span class="badge bg-success ms-2">@(ViewBag.Finalizadas?.Count ?? 0)</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="canceladas-tab" data-bs-toggle="tab" data-bs-target="#canceladas" type="button" role="tab">
+                Canceladas <span class="badge bg-danger ms-2">@(ViewBag.Canceladas?.Count ?? 0)</span>
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="bookingsTabContent">
+        <!-- Pendientes -->
+        <div class="tab-pane fade show active" id="pendientes" role="tabpanel">
+            @{ await RenderBookingsTable((List<Machly.Web.ViewModels.BookingViewModel>)ViewBag.Pendientes, true, false); }
+        </div>
+
+        <!-- Confirmadas -->
+        <div class="tab-pane fade" id="confirmadas" role="tabpanel">
+            @{ await RenderBookingsTable((List<Machly.Web.ViewModels.BookingViewModel>)ViewBag.Confirmadas, false, true); }
+        </div>
+
+        <!-- Finalizadas -->
+        <div class="tab-pane fade" id="finalizadas" role="tabpanel">
+            @{ await RenderBookingsTable((List<Machly.Web.ViewModels.BookingViewModel>)ViewBag.Finalizadas, false, false); }
+        </div>
+
+        <!-- Canceladas -->
+        <div class="tab-pane fade" id="canceladas" role="tabpanel">
+            @{ await RenderBookingsTable((List<Machly.Web.ViewModels.BookingViewModel>)ViewBag.Canceladas, false, false); }
+        </div>
+    </div>
+</div>
+
+@{
+    async Task RenderBookingsTable(List<Machly.Web.ViewModels.BookingViewModel> bookings, bool showConfirm, bool showFinish)
+    {
+        if (bookings == null || !bookings.Any())
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-calendar-x display-1 text-muted mb-3"></i>
+                <h5 class="text-muted">No hay reservas en esta categoría</h5>
+            </div>
+            return;
+        }
+
+        <div class="card shadow-sm border-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4 py-3 border-0">Cliente</th>
+                            <th class="py-3 border-0">Máquina</th>
+                            <th class="py-3 border-0">Fechas</th>
+                            <th class="py-3 border-0">Precio Total</th>
+                            <th class="py-3 border-0">Estado</th>
+                            <th class="pe-4 py-3 border-0 text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var booking in bookings)
+                        {
+                            var statusBadgeClass = booking.Status switch
+                            {
+                                (int)BookingStatus.Pending => "bg-warning",
+                                (int)BookingStatus.Confirmed => "bg-info",
+                                (int)BookingStatus.Canceled => "bg-danger",
+                                (int)BookingStatus.Finished => "bg-success",
+                                _ => "bg-secondary"
+                            };
+
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-2">
+                                            <i class="bi bi-person text-primary"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0 fw-bold">@booking.RenterName</h6>
+                                            <small class="text-muted">@booking.RenterId</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        @if (!string.IsNullOrEmpty(booking.MachinePhoto))
+                                        {
+                                            <img src="@booking.MachinePhoto" class="rounded object-fit-cover me-2" width="40" height="40" alt="@booking.MachineTitle" />
+                                        }
+                                        else
+                                        {
+                                            <div class="bg-light rounded d-flex align-items-center justify-content-center me-2" style="width: 40px; height: 40px;">
+                                                <i class="bi bi-image text-muted"></i>
+                                            </div>
+                                        }
+                                        <span class="fw-bold">@booking.MachineTitle</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <small class="text-muted d-block">@booking.StartDateFormatted</small>
+                                    <small class="text-muted">@booking.EndDateFormatted</small>
+                                </td>
+                                <td class="fw-bold text-dark-green">Bs. @booking.TotalPrice.ToString("N2")</td>
+                                <td><span class="badge @statusBadgeClass">@((BookingStatus)booking.Status)</span></td>
+                                <td class="pe-4 text-end">
+                                    <div class="btn-group">
+                                        @if (showConfirm && booking.Status == (int)BookingStatus.Pending)
+                                        {
+                                            <form asp-action="Confirm" asp-route-id="@booking.Id" method="post" class="d-inline">
+                                                <button type="submit" class="btn btn-sm btn-success" title="Confirmar">
+                                                    <i class="bi bi-check-circle"></i>
+                                                </button>
+                                            </form>
+                                        }
+
+                                        @if (showFinish && booking.Status == (int)BookingStatus.Confirmed)
+                                        {
+                                            <form asp-action="Finish" asp-route-id="@booking.Id" method="post" class="d-inline">
+                                                <button type="submit" class="btn btn-sm btn-primary" title="Finalizar">
+                                                    <i class="bi bi-check2-all"></i>
+                                                </button>
+                                            </form>
+                                        }
+
+                                        @if (booking.Status != (int)BookingStatus.Canceled && booking.Status != (int)BookingStatus.Finished)
+                                        {
+                                            <form asp-action="Cancel" asp-route-id="@booking.Id" method="post" class="d-inline" onsubmit="return confirm('¿Estás seguro de cancelar esta reserva?');">
+                                                <button type="submit" class="btn btn-sm btn-danger" title="Cancelar">
+                                                    <i class="bi bi-x-circle"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}

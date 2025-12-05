@@ -1,0 +1,34 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+@{
+    var isAdmin = HttpContextAccessor.HttpContext?.Session.GetString("IsAdmin") == "True";
+    var userRole = HttpContextAccessor.HttpContext?.Session.GetInt32("UserRole");
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    
+    // Determine layout based on role and controller
+    if (isAdmin)
+    {
+        Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    }
+    else if (userRole == 1) // Provider
+    {
+        Layout = "~/Views/Shared/_ProviderLayout.cshtml";
+    }
+    else if (userRole == 2) // Renter
+    {
+        Layout = "~/Views/Shared/_RenterLayout.cshtml";
+    }
+    else
+    {
+        // Public/Unauthenticated - use public layout for Account and Home pages
+        if (controller == "Account" || controller == "Home")
+        {
+            Layout = "~/Views/Shared/_PublicLayout.cshtml";
+        }
+        else
+        {
+            Layout = "~/Views/Shared/_Layout.cshtml";
+        }
+    }
+}

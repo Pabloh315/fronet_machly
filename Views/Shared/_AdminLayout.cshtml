@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Machly Admin</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        :root {
+            --primary-green: #8BCF27;
+            --dark-green: #0E5C3A;
+            --light-green: #A8D165;
+            --charcoal: #4B4B4B;
+            --light-grey: #D9D9D9;
+            --white: #FFFFFF;
+            --bg-soft: #F5F5F5;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-soft);
+        }
+
+        /* Navbar Superior */
+        .admin-navbar {
+            background: var(--dark-green) !important;
+            height: 76px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            z-index: 1030;
+        }
+
+        .admin-navbar .nav-links a {
+            color: white !important;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .admin-navbar .nav-links a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .admin-navbar .nav-links a.active {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Sidebar */
+        .admin-sidebar {
+            width: 260px;
+            min-height: calc(100vh - 76px);
+            background: var(--white);
+            border-right: 1px solid var(--light-grey);
+            transition: transform 0.3s ease;
+            position: fixed;
+            top: 76px;
+            left: 0;
+            z-index: 1020;
+            overflow-y: auto;
+            box-shadow: 2px 0 4px rgba(0,0,0,0.05);
+        }
+        
+        .admin-sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+        
+        .admin-content {
+            margin-left: 260px;
+            transition: margin-left 0.3s ease;
+            min-height: calc(100vh - 76px);
+        }
+        
+        .admin-content.expanded {
+            margin-left: 0;
+        }
+        
+        .sidebar-item {
+            padding: 0.75rem 1.5rem;
+            color: var(--charcoal);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+        
+        .sidebar-item:hover {
+            background-color: rgba(139, 207, 39, 0.1);
+            color: var(--dark-green);
+            border-left-color: var(--primary-green);
+        }
+        
+        .sidebar-item.active {
+            background-color: rgba(139, 207, 39, 0.15);
+            color: var(--dark-green);
+            border-left-color: var(--primary-green);
+            font-weight: 600;
+        }
+        
+        .sidebar-item i {
+            width: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .sidebar-section-title {
+            padding: 0.75rem 1.5rem 0.5rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--charcoal);
+            letter-spacing: 0.5px;
+        }
+
+        /* Dropdown Menu */
+        .dropdown-menu {
+            border: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .dropdown-item:hover {
+            background-color: rgba(139, 207, 39, 0.1);
+        }
+
+        .dropdown-divider {
+            margin: 0.5rem 0;
+        }
+
+        .dropdown-header {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--charcoal);
+            padding: 0.5rem 1rem;
+        }
+        
+        @@media (max-width: 768px) {
+            .admin-sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .admin-sidebar.show {
+                transform: translateX(0);
+            }
+            
+            .admin-content {
+                margin-left: 0;
+            }
+
+            .admin-navbar .nav-links {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-soft">
+    <!-- Admin Navbar Superior -->
+    <nav class="admin-navbar fixed-top">
+        <div class="container-fluid d-flex justify-content-between align-items-center h-100 px-4">
+            <div class="nav-left d-flex align-items-center gap-3">
+                <button id="adminSidebarToggle" class="btn btn-link text-white p-0 border-0" type="button">
+                    <i class="bi bi-list fs-4"></i>
+                </button>
+                <div class="d-flex align-items-center gap-2">
+                    <div class="bg-white rounded" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">
+                        <i class="bi bi-tractor text-success" style="font-size: 1.2rem;"></i>
+                    </div>
+                    <span class="text-white fw-bold fs-5">Machly Admin</span>
+                </div>
+            </div>
+
+            <!-- Navbar Links (Desktop) -->
+            <div class="nav-links d-none d-lg-flex gap-2">
+                <a asp-controller="Admin" asp-action="Dashboard" class="nav-item d-flex align-items-center gap-2 px-3 py-2 @(ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" && ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "active" : "")">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+                <a asp-controller="AdminUsers" asp-action="Index" class="nav-item d-flex align-items-center gap-2 px-3 py-2 @(ViewContext.RouteData.Values["controller"]?.ToString() == "AdminUsers" ? "active" : "")">
+                    <i class="bi bi-people"></i> Usuarios
+                </a>
+                <a asp-controller="AdminMachines" asp-action="Index" class="nav-item d-flex align-items-center gap-2 px-3 py-2 @(ViewContext.RouteData.Values["controller"]?.ToString() == "AdminMachines" ? "active" : "")">
+                    <i class="bi bi-truck"></i> Maquinarias
+                </a>
+                <a asp-controller="AdminBookings" asp-action="Index" class="nav-item d-flex align-items-center gap-2 px-3 py-2 @(ViewContext.RouteData.Values["controller"]?.ToString() == "AdminBookings" ? "active" : "")">
+                    <i class="bi bi-calendar-check"></i> Reservas
+                </a>
+            </div>
+
+            <!-- User Dropdown -->
+            <div class="nav-right">
+                <div class="dropdown">
+                    <a class="text-white text-decoration-none dropdown-toggle fw-medium d-flex align-items-center gap-2" href="#" role="button" id="adminDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle fs-4"></i>
+                        <span class="d-none d-md-inline">@(HttpContextAccessor.HttpContext?.Session.GetString("UserName") ?? "Admin")</span>
+                        <i class="bi bi-chevron-down d-none d-md-inline"></i>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2" aria-labelledby="adminDropdown" style="min-width: 220px;">
+                        <li class="dropdown-header">GESTIÓN</li>
+                        <li><a class="dropdown-item" asp-controller="AdminUsers" asp-action="Index"><i class="bi bi-people me-2"></i>Usuarios</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-graph-up me-2"></i>Reportes</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Configuración</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li class="dropdown-header">DATOS</li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-download me-2"></i>Exportar Usuarios</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-download me-2"></i>Exportar Máquinas</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-file-earmark-text me-2"></i>Logs</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-cash-coin me-2"></i>Ingresos</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-calendar-check me-2"></i>Ocupación</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-headset me-2"></i>Soporte</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" asp-controller="Account" asp-action="Logout"><i class="bi bi-box-arrow-right me-2"></i>Cerrar Sesión</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar Lateral (Se despliega con hamburger menu) -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="py-3">
+            <!-- Navegación Principal -->
+            <a asp-controller="Admin" asp-action="Dashboard" class="sidebar-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Admin" && ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "active" : "")">
+                <i class="bi bi-speedometer2"></i>
+                <span>Dashboard</span>
+            </a>
+            <a asp-controller="AdminUsers" asp-action="Index" class="sidebar-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "AdminUsers" ? "active" : "")">
+                <i class="bi bi-people"></i>
+                <span>Usuarios</span>
+            </a>
+            <a asp-controller="AdminMachines" asp-action="Index" class="sidebar-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "AdminMachines" ? "active" : "")">
+                <i class="bi bi-truck"></i>
+                <span>Máquinas</span>
+            </a>
+            <a asp-controller="AdminBookings" asp-action="Index" class="sidebar-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "AdminBookings" ? "active" : "")">
+                <i class="bi bi-calendar-check"></i>
+                <span>Reservas</span>
+            </a>
+
+            <!-- Sección Reportes -->
+            <div class="sidebar-section-title">REPORTES</div>
+            <a href="#" class="sidebar-item">
+                <i class="bi bi-graph-up"></i>
+                <span>Ingresos</span>
+            </a>
+            <a href="#" class="sidebar-item">
+                <i class="bi bi-bar-chart"></i>
+                <span>Ocupación</span>
+            </a>
+            <a href="#" class="sidebar-item">
+                <i class="bi bi-file-earmark-text"></i>
+                <span>Reportes</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="admin-content" id="adminContent" style="margin-top: 76px; padding: 2rem;">
+        @RenderBody()
+    </div>
+
+    <!-- Modals -->
+    <partial name="_Modals" />
+
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="liveToast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="bi bi-check-circle me-2"></i> <span id="toastMessage">Operación exitosa</span>
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        // Sidebar toggle functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebarToggle = document.getElementById('adminSidebarToggle');
+            const sidebar = document.getElementById('adminSidebar');
+            const content = document.getElementById('adminContent');
+            
+            if (sidebarToggle && sidebar && content) {
+                sidebarToggle.addEventListener('click', function() {
+                    if (window.innerWidth > 768) {
+                        // Desktop: toggle sidebar
+                        sidebar.classList.toggle('collapsed');
+                        content.classList.toggle('expanded');
+                    } else {
+                        // Mobile: show/hide sidebar
+                        sidebar.classList.toggle('show');
+                    }
+                });
+            }
+
+            // Show toast messages from TempData
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <text>
+                const toast = new bootstrap.Toast(document.getElementById('liveToast'));
+                document.getElementById('toastMessage').textContent = '@TempData["SuccessMessage"]';
+                toast.show();
+                </text>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <text>
+                const errorToast = document.getElementById('liveToast');
+                errorToast.classList.remove('bg-success');
+                errorToast.classList.add('bg-danger');
+                const toast = new bootstrap.Toast(errorToast);
+                document.getElementById('toastMessage').textContent = '@TempData["ErrorMessage"]';
+                toast.show();
+                </text>
+            }
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

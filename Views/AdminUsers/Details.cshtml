@@ -1,0 +1,128 @@
+@model Machly.Web.ViewModels.UserViewModel
+@{
+    ViewData["Title"] = "Detalles del Usuario";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<!-- Breadcrumbs -->
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Admin" asp-action="Dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item"><a asp-controller="AdminUsers" asp-action="Index">Usuarios</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Detalles</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Detalles del Usuario</h2>
+        <p class="text-muted mb-0">Información completa de la cuenta</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-2"></i>Volver
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- Profile Card -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-body text-center p-4">
+                <div class="mb-4">
+                    @if (!string.IsNullOrEmpty(Model.PhotoUrl))
+                    {
+                        <img src="@Model.PhotoUrl" alt="@Model.Name" class="rounded-circle" style="width: 120px; height: 120px; object-fit: cover;">
+                    }
+                    else
+                    {
+                        <div class="bg-light rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 120px; height: 120px;">
+                            <i class="bi bi-person text-secondary" style="font-size: 4rem;"></i>
+                        </div>
+                    }
+                </div>
+                <h3 class="fw-bold mb-2">@Model.Name @Model.Lastname</h3>
+                <p class="text-muted mb-3">@Model.Email</p>
+                
+                <div class="d-flex flex-column gap-2 mb-4">
+                    @if (Model.Role == "Admin" || Model.Role == "0")
+                    {
+                        <span class="badge bg-secondary text-white px-3 py-2"><i class="bi bi-shield-check me-1"></i>Admin</span>
+                    }
+                    else if (Model.Role == "Provider" || Model.Role == "1")
+                    {
+                        <span class="badge text-white px-3 py-2" style="background-color: var(--primary-green) !important;"><i class="bi bi-truck me-1"></i>Proveedor</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-info text-white px-3 py-2"><i class="bi bi-person me-1"></i>Arrendador</span>
+                    }
+
+                    @if (Model.Verified)
+                    {
+                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-10 px-3 py-2">
+                            <i class="bi bi-check-circle me-1"></i>Verificado
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-10 px-3 py-2">
+                            <i class="bi bi-clock me-1"></i>Pendiente
+                        </span>
+                    }
+                </div>
+
+                <form asp-action="Verify" asp-route-id="@Model.Id" method="post" class="d-grid">
+                    <input type="hidden" name="verified" value="@(!Model.Verified ? "true" : "false")" />
+                    <button type="submit" class="btn btn-lg @(!Model.Verified ? "btn-success" : "btn-outline-warning")">
+                        <i class="bi @(!Model.Verified ? "bi-check-circle" : "bi-x-circle") me-2"></i>
+                        @(!Model.Verified ? "Verificar Usuario" : "Revocar Verificación")
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Details Card -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-4">Información Personal</h5>
+                
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="small text-muted fw-bold text-uppercase mb-2 d-block">Nombre</label>
+                        <p class="fs-5 mb-0">@Model.Name</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="small text-muted fw-bold text-uppercase mb-2 d-block">Apellido</label>
+                        <p class="fs-5 mb-0">@Model.Lastname</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="small text-muted fw-bold text-uppercase mb-2 d-block">
+                            <i class="bi bi-envelope me-1"></i>Email
+                        </label>
+                        <p class="fs-5 mb-0">@Model.Email</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="small text-muted fw-bold text-uppercase mb-2 d-block">
+                            <i class="bi bi-telephone me-1"></i>Teléfono
+                        </label>
+                        <p class="fs-5 mb-0">@(Model.Phone ?? "No registrado")</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="small text-muted fw-bold text-uppercase mb-2 d-block">
+                            <i class="bi bi-calendar me-1"></i>Fecha de Registro
+                        </label>
+                        <p class="fs-5 mb-0">@Model.CreatedAt.ToString("dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture)</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="small text-muted fw-bold text-uppercase mb-2 d-block">
+                            <i class="bi bi-hash me-1"></i>ID de Usuario
+                        </label>
+                        <p class="font-monospace text-muted mb-0 small">@Model.Id</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

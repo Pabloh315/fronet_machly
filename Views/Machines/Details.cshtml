@@ -1,0 +1,444 @@
+@model Machly.Web.ViewModels.MachineViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    Layout = "~/Views/Shared/_InternalLayout.cshtml";
+}
+
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none text-muted">Máquinas</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Left Column: Gallery & Details -->
+        <div class="col-lg-8">
+            <!-- Gallery -->
+            <div class="card shadow-sm border-0 mb-4 overflow-hidden">
+                @if (Model.Photos != null && Model.Photos.Any())
+                {
+                    <div id="machineCarousel" class="carousel slide" data-bs-ride="carousel">
+                        <div class="carousel-inner">
+                            @for (int i = 0; i < Model.Photos.Count; i++)
+                            {
+                                <div class="carousel-item @(i == 0 ? "active" : "")">
+                                    <img src="@Model.Photos[i]" class="d-block w-100 object-fit-cover" style="height: 400px;" alt="Foto @i" />
+                                </div>
+                            }
+                        </div>
+                        <button class="carousel-control-prev" type="button" data-bs-target="#machineCarousel" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Previous</span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#machineCarousel" data-bs-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Next</span>
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <div class="bg-light d-flex align-items-center justify-content-center" style="height: 400px;">
+                        <div class="text-center text-muted">
+                            <i class="bi bi-camera-fill display-1 mb-3"></i>
+                            <p>Sin fotos registradas</p>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- General Info -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h2 class="fw-bold mb-0">@Model.Title</h2>
+                        <span class="badge bg-success fs-6">@Model.Category</span>
+                    </div>
+                    <p class="text-muted lead">@Model.Description</p>
+                    
+                    <hr class="my-4">
+                    
+                    <h5 class="fw-bold mb-3">Tarifas Agronómicas</h5>
+                    <div class="row g-3">
+                        <div class="col-sm-4">
+                            <div class="p-3 bg-soft rounded-3 text-center">
+                                <small class="text-muted text-uppercase fw-bold">Tarifa Base</small>
+                                <h4 class="fw-bold text-dark-green mb-0">Bs. @Model.CategoryData?.TarifaBase.ToString("N2")</h4>
+                            </div>
+                        </div>
+                        @if (Model.CategoryData?.TarifaOperador > 0)
+                        {
+                            <div class="col-sm-4">
+                                <div class="p-3 bg-soft rounded-3 text-center">
+                                    <small class="text-muted text-uppercase fw-bold">Operador</small>
+                                    <h4 class="fw-bold text-dark-green mb-0">Bs. @Model.CategoryData?.TarifaOperador?.ToString("N2")</h4>
+                                </div>
+                            </div>
+                        }
+                        <div class="col-sm-4">
+                            <div class="p-3 bg-soft rounded-3 text-center">
+                                <small class="text-muted text-uppercase fw-bold">Capacidad</small>
+                                <h4 class="fw-bold text-dark-green mb-0">@Model.CategoryData?.Hectareas Ha</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reviews -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold">Reseñas (@Model.ReviewsCount)</h5>
+                    <div class="text-warning">
+                        @for (int i = 0; i < 5; i++)
+                        {
+                            <i class="bi bi-star@(i < Math.Round(Model.Rating) ? "-fill" : "")"></i>
+                        }
+                        <span class="text-dark fw-bold ms-2">@Model.Rating.ToString("0.0")</span>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    @if (Model.Reviews != null && Model.Reviews.Any())
+                    {
+                        @foreach (var review in Model.Reviews)
+                        {
+                            <div class="d-flex mb-4 border-bottom pb-4">
+                                <img src="@(string.IsNullOrEmpty(review.RenterPhoto) ? "https://via.placeholder.com/50" : review.RenterPhoto)" class="rounded-circle me-3" width="50" height="50" alt="User" />
+                                <div>
+                                    <h6 class="fw-bold mb-1">@review.RenterName</h6>
+                                    <div class="text-warning small mb-2">
+                                        @for (int i = 0; i < 5; i++)
+                                        {
+                                            <i class="bi bi-star@(i < review.Rating ? "-fill" : "")"></i>
+                                        }
+                                        <span class="text-muted ms-2">@review.CreatedAt.ToShortDateString()</span>
+                                    </div>
+                                    <p class="mb-0 text-muted">@review.Comment</p>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center py-3">No hay reseñas todavía.</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Booking & Provider -->
+        <div class="col-lg-4">
+            <!-- Booking Card -->
+            <div class="card shadow-sm border-0 mb-4 sticky-top" style="top: 100px; z-index: 100;">
+                <div class="card-body p-4">
+                    <h3 class="fw-bold text-dark-green mb-4">Bs. @Model.PricePerDay.ToString("N2") <span class="fs-6 text-muted fw-normal">/ día</span></h3>
+                    
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+                    
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-circle me-2"></i>@TempData["Error"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+                    
+                    @{
+                        var hasCalendar = ViewBag.HasCalendar as bool? ?? false;
+                        var hasAvailability = ViewBag.HasAvailability as bool? ?? false;
+                    }
+                    
+                    @if (!hasCalendar || !hasAvailability)
+                    {
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            <strong>Esta máquina no tiene fechas disponibles.</strong>
+                            <p class="mb-0 mt-2">Por favor, contacta al proveedor para conocer la disponibilidad.</p>
+                        </div>
+                    }
+                    
+                    <form asp-action="Reserve" asp-route-id="@Model.Id" method="post" id="reservationForm">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Fecha Inicio</label>
+                            <input type="date" name="startDate" id="startDate" class="form-control" required 
+                                   @if (!hasAvailability) { <text>disabled</text> } />
+                            <small class="text-muted">Debe estar dentro del rango disponible</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Fecha Fin</label>
+                            <input type="date" name="endDate" id="endDate" class="form-control" required 
+                                   @if (!hasAvailability) { <text>disabled</text> } />
+                        </div>
+                        
+                        <div id="reservationStatus" class="text-danger fw-bold mt-2 mb-3"></div>
+                        
+                        <!-- Cálculo en tiempo real -->
+                        <div class="mb-3 p-3 bg-light rounded">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Días:</span>
+                                <span class="fw-bold" id="totalDays">0</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Total:</span>
+                                <span class="fw-bold text-dark-green fs-5" id="totalAmount">Bs. 0.00</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Fechas no disponibles -->
+                        @if (ViewBag.UnavailableDates != null && ((List<Machly.Web.ViewModels.ReservationDto>)ViewBag.UnavailableDates).Any())
+                        {
+                            <div class="mb-3">
+                                <small class="text-danger fw-bold d-block mb-2">
+                                    <i class="bi bi-calendar-x me-1"></i>Fechas no disponibles:
+                                </small>
+                                <div class="small text-muted">
+                                    @foreach (var reservation in (List<Machly.Web.ViewModels.ReservationDto>)ViewBag.UnavailableDates)
+                                    {
+                                        <div>@reservation.StartDate.ToShortDateString() - @reservation.EndDate.ToShortDateString()</div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg shadow-sm" 
+                                    @if (!hasAvailability) { <text>disabled</text> }>
+                                <i class="bi bi-calendar-check me-2"></i>Reservar Ahora
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <div class="text-center mt-3">
+                        <small class="text-muted">No se te cobrará nada todavía</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Provider Info -->
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Proveedor</h5>
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3 text-primary">
+                            <i class="bi bi-shop fs-4"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-0">@Model.ProviderName</h6>
+                            <small class="text-muted">Identidad Verificada</small>
+                        </div>
+                    </div>
+                    <div class="d-grid">
+                        <button class="btn btn-outline-secondary btn-sm">Contactar Proveedor</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        @{
+            var hasAvailability = ViewBag.HasAvailability as bool? ?? false;
+            var hasCalendar = ViewBag.HasCalendar as bool? ?? false;
+            var unavailableDates = ViewBag.UnavailableDates as List<Machly.Web.ViewModels.ReservationDto> ?? new List<Machly.Web.ViewModels.ReservationDto>();
+            var availableFrom = ViewBag.AvailableFrom as DateTime?;
+            var availableTo = ViewBag.AvailableTo as DateTime?;
+        }
+        
+        const hasAvailability = @(hasAvailability ? "true" : "false");
+        const hasCalendar = @(hasCalendar ? "true" : "false");
+        const pricePerDay = @Model.CategoryData?.TarifaBase ?? 0;
+        
+        @if (hasAvailability && availableFrom.HasValue && availableTo.HasValue)
+        {
+            <text>
+            const availableFrom = new Date('@availableFrom.Value.ToString("yyyy-MM-dd")');
+            const availableTo = new Date('@availableTo.Value.ToString("yyyy-MM-dd")');
+            </text>
+        }
+        else
+        {
+            <text>
+            const availableFrom = null;
+            const availableTo = null;
+            </text>
+        }
+        
+        // Fechas ocupadas (reservas existentes)
+        const unavailableDates = [
+            @foreach (var res in unavailableDates)
+            {
+                <text>
+                { start: new Date('@res.StartDate.ToString("yyyy-MM-dd")'), end: new Date('@res.EndDate.ToString("yyyy-MM-dd")') },
+                </text>
+            }
+        ];
+
+        const StartDate = document.getElementById("startDate");
+        const EndDate = document.getElementById("endDate");
+
+        // Establecer límites de fecha si hay disponibilidad definida desde el calendario
+        if (StartDate && EndDate && hasAvailability && availableFrom && availableTo) {
+            // Usar calendar.start como min y calendar.end como max
+            StartDate.min = availableFrom.toISOString().split("T")[0];
+            StartDate.max = availableTo.toISOString().split("T")[0];
+            EndDate.min = availableFrom.toISOString().split("T")[0];
+            EndDate.max = availableTo.toISOString().split("T")[0];
+        }
+        else if (!hasCalendar || !hasAvailability) {
+            // Si no hay calendario o disponibilidad, mostrar mensaje y deshabilitar
+            const statusDiv = document.getElementById("reservationStatus");
+            if (statusDiv) {
+                statusDiv.innerText = "Esta máquina no tiene fechas disponibles.";
+                statusDiv.style.color = "#d32f2f";
+            }
+            // Deshabilitar inputs y botón
+            if (StartDate) StartDate.disabled = true;
+            if (EndDate) EndDate.disabled = true;
+            const submitBtn = document.querySelector('#reservationForm button[type="submit"]');
+            if (submitBtn) submitBtn.disabled = true;
+        }
+
+        function showError(msg) {
+            const statusDiv = document.getElementById("reservationStatus");
+            if (statusDiv) {
+                statusDiv.innerText = msg;
+                statusDiv.style.color = "#d32f2f";
+            }
+        }
+
+        function clearError() {
+            const statusDiv = document.getElementById("reservationStatus");
+            if (statusDiv) {
+                statusDiv.innerText = "";
+            }
+        }
+
+        function updateTotal() {
+            clearError();
+            
+            if (!StartDate || !EndDate) return;
+            
+            const start = new Date(StartDate.value);
+            const end = new Date(EndDate.value);
+
+            if (isNaN(start) || isNaN(end)) {
+                document.getElementById("totalDays").innerText = "0";
+                document.getElementById("totalAmount").innerText = "Bs. 0.00";
+                return;
+            }
+
+            // Validar que las fechas estén dentro del rango disponible (si hay disponibilidad definida)
+            if (hasAvailability && availableFrom && availableTo) {
+                if (start < availableFrom || end > availableTo) {
+                    showError("Las fechas seleccionadas no están dentro del rango disponible.");
+                    document.getElementById("totalDays").innerText = "0";
+                    document.getElementById("totalAmount").innerText = "Bs. 0.00";
+                    return;
+                }
+            }
+            
+            // Validar que las fechas no estén ocupadas
+            for (const blocked of unavailableDates) {
+                if ((start >= blocked.start && start <= blocked.end) ||
+                    (end >= blocked.start && end <= blocked.end) ||
+                    (start <= blocked.start && end >= blocked.end)) {
+                    showError("Las fechas seleccionadas están ocupadas. Por favor, elige otras fechas.");
+                    document.getElementById("totalDays").innerText = "0";
+                    document.getElementById("totalAmount").innerText = "Bs. 0.00";
+                    return;
+                }
+            }
+
+            // Validar que la fecha fin sea mayor que la fecha inicio
+            if (end < start) {
+                showError("La fecha fin debe ser posterior a la fecha inicio.");
+                document.getElementById("totalDays").innerText = "0";
+                document.getElementById("totalAmount").innerText = "Bs. 0.00";
+                return;
+            }
+
+            const diffDays = Math.ceil((end - start) / (1000 * 3600 * 24)) + 1;
+            if (diffDays < 1) {
+                document.getElementById("totalDays").innerText = "0";
+                document.getElementById("totalAmount").innerText = "Bs. 0.00";
+                return;
+            }
+
+            document.getElementById("totalDays").innerText = diffDays;
+            const total = diffDays * pricePerDay;
+            document.getElementById("totalAmount").innerText = "Bs. " + total.toFixed(2);
+        }
+
+        // Event listeners
+        if (StartDate) {
+            StartDate.addEventListener('change', function() {
+                if (EndDate && EndDate.value && new Date(EndDate.value) < new Date(this.value)) {
+                    EndDate.value = this.value;
+                }
+                updateTotal();
+            });
+        }
+
+        if (EndDate) {
+            EndDate.addEventListener('change', function() {
+                if (StartDate && StartDate.value && new Date(this.value) < new Date(StartDate.value)) {
+                    showError("La fecha fin debe ser posterior a la fecha inicio.");
+                    return;
+                }
+                updateTotal();
+            });
+        }
+
+        // Validar antes de enviar el formulario
+        const reservationForm = document.getElementById("reservationForm");
+        if (reservationForm) {
+            reservationForm.addEventListener('submit', function(e) {
+                const start = new Date(StartDate.value);
+                const end = new Date(EndDate.value);
+
+                if (isNaN(start) || isNaN(end)) {
+                    e.preventDefault();
+                    showError("Por favor, selecciona ambas fechas.");
+                    return false;
+                }
+
+                if (end < start) {
+                    e.preventDefault();
+                    showError("La fecha fin debe ser posterior a la fecha inicio.");
+                    return false;
+                }
+
+                if (hasAvailability && availableFrom && availableTo) {
+                    if (start < availableFrom || end > availableTo) {
+                        e.preventDefault();
+                        showError("Las fechas seleccionadas no están dentro del rango disponible.");
+                        return false;
+                    }
+                }
+                
+                // Validar que las fechas no estén ocupadas
+                for (const blocked of unavailableDates) {
+                    if ((start >= blocked.start && start <= blocked.end) ||
+                        (end >= blocked.start && end <= blocked.end) ||
+                        (start <= blocked.start && end >= blocked.end)) {
+                        e.preventDefault();
+                        showError("Las fechas seleccionadas están ocupadas. Por favor, elige otras fechas.");
+                        return false;
+                    }
+                }
+
+                return true;
+            });
+        }
+    </script>
+}

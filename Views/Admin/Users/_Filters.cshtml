@@ -1,0 +1,42 @@
+@* Filters Component for Admin Users *@
+@model dynamic
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body p-4">
+        <form method="get" class="row g-3 align-items-end">
+            @if (Model?.ShowRoleFilter == true)
+            {
+                <div class="col-md-3">
+                    <label class="form-label fw-bold small text-muted">Rol</label>
+                    <select name="role" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="0" selected="@(ViewBag.CurrentRole != null && (int)ViewBag.CurrentRole == 0)">Admin</option>
+                        <option value="1" selected="@(ViewBag.CurrentRole != null && (int)ViewBag.CurrentRole == 1)">Proveedor</option>
+                        <option value="2" selected="@(ViewBag.CurrentRole != null && (int)ViewBag.CurrentRole == 2)">Arrendador</option>
+                    </select>
+                </div>
+            }
+            @if (Model?.ShowVerifiedFilter == true)
+            {
+                <div class="col-md-3">
+                    <label class="form-label fw-bold small text-muted">Estado</label>
+                    <select name="verified" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="true" selected="@(ViewBag.CurrentVerified == true)">Verificado</option>
+                        <option value="false" selected="@(ViewBag.CurrentVerified == false)">No Verificado</option>
+                    </select>
+                </div>
+            }
+            <div class="col-md-4">
+                <label class="form-label fw-bold small text-muted">Buscar</label>
+                <input type="text" name="search" class="form-control" placeholder="@(Model?.SearchPlaceholder ?? "Buscar...")" value="@ViewBag.CurrentSearch">
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-funnel me-2"></i>Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+

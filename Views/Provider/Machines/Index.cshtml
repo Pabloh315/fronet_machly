@@ -1,0 +1,134 @@
+@model IEnumerable<Machly.Web.ViewModels.MachineViewModel>
+@{
+    ViewData["Title"] = "Mis Máquinas";
+    Layout = "~/Views/Shared/_ProviderLayout.cshtml";
+}
+
+<!-- Breadcrumbs -->
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Inicio</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Mis Máquinas</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Mis Máquinas</h2>
+        <p class="text-muted mb-0">Gestiona tu flota de maquinaria</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary shadow-sm">
+        <i class="bi bi-plus-lg me-2"></i>Publicar Nueva
+    </a>
+</div>
+
+@if (Model != null && Model.Any())
+{
+    <div class="row g-4">
+        @foreach (var item in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 border-0 shadow-sm hover-lift">
+                    <div class="position-relative">
+                        <img src="@(string.IsNullOrEmpty(item.Photos?.FirstOrDefault()) ? "/assets/hero-agro.jpg" : item.Photos.FirstOrDefault())" 
+                             class="card-img-top object-fit-cover" 
+                             alt="@item.Title" 
+                             style="height: 200px;">
+                        <span class="badge bg-white text-dark position-absolute top-0 end-0 m-2 shadow-sm">@item.Category</span>
+                        @if (!item.IsActive)
+                        {
+                            <div class="position-absolute top-0 start-0 m-2">
+                                <span class="badge bg-danger">Inactiva</span>
+                            </div>
+                        }
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title fw-bold text-dark mb-2">@item.Title</h5>
+                        <p class="card-text text-muted small mb-3">@item.Description</p>
+                        
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted small">Tarifa base:</span>
+                                <span class="fw-bold text-primary">Bs. @item.PricePerDay.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)</span>
+                            </div>
+                            @if (item.CategoryData?.TarifaOperador.HasValue == true)
+                            {
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="text-muted small">Con operador:</span>
+                                    <span class="fw-bold text-success">Bs. @((item.PricePerDay + (decimal)item.CategoryData.TarifaOperador).ToString("N2", System.Globalization.CultureInfo.InvariantCulture))</span>
+                                </div>
+                            }
+                        </div>
+                        
+                        <div class="mt-auto d-flex gap-2">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm flex-fill">
+                                <i class="bi bi-pencil me-1"></i>Editar
+                            </a>
+                            <a asp-controller="Machines" asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-info btn-sm">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <button type="button" 
+                                    class="btn btn-outline-danger btn-sm" 
+                                    onclick="confirmDelete('@item.Id', '@item.Title')">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="card shadow-sm border-0 text-center py-5">
+        <div class="card-body">
+            <i class="bi bi-tractor display-1 text-muted mb-3"></i>
+            <h4 class="text-muted mb-3">No tienes máquinas publicadas</h4>
+            <p class="text-muted mb-4">Comienza a publicar tu primera máquina y empieza a generar ingresos</p>
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="bi bi-plus-lg me-2"></i>Publicar Primera Máquina
+            </a>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        function confirmDelete(id, title) {
+            document.getElementById('deleteModalMessage').textContent = `¿Está seguro que desea eliminar la máquina "${title}"?`;
+            
+            document.getElementById('confirmDeleteBtn').onclick = function() {
+                fetch(`/ProviderMachines/Delete/${id}`, { method: 'POST' })
+                    .then(response => {
+                        if (response.ok) {
+                            document.getElementById('toastMessage').textContent = `Máquina "${title}" eliminada correctamente.`;
+                            var toast = new bootstrap.Toast(document.getElementById('liveToast'));
+                            toast.show();
+                            
+                            var modal = bootstrap.Modal.getInstance(document.getElementById('deleteConfirmModal'));
+                            modal.hide();
+                            
+                            setTimeout(() => window.location.reload(), 1500);
+                        } else {
+                            alert("Error al eliminar.");
+                        }
+                    });
+            };
+            
+            var modal = new bootstrap.Modal(document.getElementById('deleteConfirmModal'));
+            modal.show();
+        }
+    </script>
+}
+
+<style>
+    .hover-lift {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .hover-lift:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.1) !important;
+    }
+</style>
+

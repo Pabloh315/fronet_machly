@@ -1,0 +1,60 @@
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+
+<nav class="navbar navbar-expand-lg navbar-machly fixed-top">
+    <div class="container">
+        <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+            <img src="~/assets/logo-machly.png" alt="Machly" height="40" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';" />
+            <span style="display:none;">Machly</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navbarContent">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Home" asp-action="Index">Inicio</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" asp-controller="Machines" asp-action="Index">Explorar Maquinaria</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#">Cómo funciona</a>
+                </li>
+            </ul>
+            
+            <ul class="navbar-nav ms-auto">
+                @if (HttpContextAccessor.HttpContext?.Session.GetString("JWToken") != null)
+                {
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Hola, @HttpContextAccessor.HttpContext.Session.GetString("UserName")
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-soft border-0" aria-labelledby="userDropdown">
+                            <li><a class="dropdown-item" asp-controller="Profile" asp-action="Index">Mi Perfil</a></li>
+                            <li><a class="dropdown-item" asp-controller="MyBookings" asp-action="Index">Mis Reservas</a></li>
+                            <li><a class="dropdown-item" asp-controller="ProviderMachines" asp-action="Index">Mis Máquinas</a></li>
+                            @if (HttpContextAccessor.HttpContext.Session.GetString("IsAdmin") == "True")
+                            {
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item fw-bold text-primary" asp-controller="Admin" asp-action="Dashboard">Panel Admin</a></li>
+                            }
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" asp-controller="Account" asp-action="Logout">Cerrar Sesión</a></li>
+                        </ul>
+                    </li>
+                }
+                else
+                {
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Account" asp-action="Login">Iniciar Sesión</a>
+                    </li>
+                    <li class="nav-item ms-lg-2">
+                        <a class="btn btn-primary" asp-controller="Account" asp-action="Register">Registrarse</a>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</nav>

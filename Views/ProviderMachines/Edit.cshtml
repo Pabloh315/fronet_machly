@@ -1,0 +1,525 @@
+@model Machly.Web.ViewModels.CreateMachineViewModel
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@{
+    ViewData["Title"] = "Editar Máquina";
+    Layout = "~/Views/Shared/_InternalLayout.cshtml";
+    var googleMapsApiKey = Configuration["GoogleMaps:ApiKey"] ?? "";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold mb-0">Editar Máquina</h2>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-circle me-2"></i>@TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <form asp-action="Edit" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" onsubmit="return validateMachineForm();">
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="LatitudeOriginal" id="LatitudeOriginal" value="@Model.LatitudeOriginal" />
+                <input type="hidden" asp-for="LongitudeOriginal" id="LongitudeOriginal" value="@Model.LongitudeOriginal" />
+                <input type="hidden" asp-for="UbicacionModificada" id="UbicacionModificada" value="@Model.UbicacionModificada.ToString().ToLower()" />
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="row g-4">
+                    <!-- Basic Info -->
+                    <div class="col-md-8">
+                        <div class="card shadow-sm border-0 mb-4">
+                            <div class="card-header bg-white py-3">
+                                <h5 class="mb-0 fw-bold">Información General</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="mb-3">
+                                    <label asp-for="Title" class="form-label fw-bold">Título</label>
+                                    <input asp-for="Title" class="form-control" placeholder="Ej: Tractor John Deere..." />
+                                    <span asp-validation-for="Title" class="text-danger"></span>
+                                </div>
+                                <div class="mb-3">
+                                    <label asp-for="Description" class="form-label fw-bold">Descripción</label>
+                                    <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                                    <span asp-validation-for="Description" class="text-danger"></span>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label asp-for="Category" class="form-label fw-bold">Categoría</label>
+                                        <select asp-for="Category" class="form-select" required>
+                                            <option value="">Seleccione una categoría</option>
+                                            <option value="0">Servicios</option>
+                                            <option value="1">Semillas</option>
+                                            <option value="2">Caña</option>
+                                        </select>
+                                        <span asp-validation-for="Category" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Agronomic Tariffs -->
+                        <div class="card shadow-sm border-0 mb-4">
+                            <div class="card-header bg-white py-3">
+                                <h5 class="mb-0 fw-bold">Tarifas Agronómicas (Bs.)</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label asp-for="CategoryData.TarifaBase" class="form-label fw-bold">Tarifa Base (Bs/día)</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">Bs.</span>
+                                            <input asp-for="CategoryData.TarifaBase" class="form-control" type="number" step="0.01" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label asp-for="CategoryData.TarifaOperador" class="form-label fw-bold">Tarifa Operador (Bs/día)</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">Bs.</span>
+                                            <input asp-for="CategoryData.TarifaOperador" class="form-control" type="number" step="0.01" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label asp-for="CategoryData.Hectareas" class="form-label fw-bold">Tarifa por Hectáreas</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="bi bi-grid"></i></span>
+                                            <input asp-for="CategoryData.Hectareas" class="form-control" type="number" step="0.01" placeholder="0.00" />
+                                        </div>
+                                        <small class="text-muted">Tarifa por hectárea</small>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label asp-for="CategoryData.Toneladas" class="form-label fw-bold">Tarifa por Toneladas</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="bi bi-box"></i></span>
+                                            <input asp-for="CategoryData.Toneladas" class="form-control" type="number" step="0.01" placeholder="0.00" />
+                                        </div>
+                                        <small class="text-muted">Tarifa por tonelada</small>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label asp-for="CategoryData.Kilometros" class="form-label fw-bold">Tarifa por Kilómetros</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="bi bi-speedometer2"></i></span>
+                                            <input asp-for="CategoryData.Kilometros" class="form-control" type="number" step="0.01" placeholder="0.00" />
+                                        </div>
+                                        <small class="text-muted">Tarifa por kilómetro</small>
+                                    </div>
+                                </div>
+
+                                <!-- Disponibilidad -->
+                                <div class="row mt-4">
+                                    <div class="col-12 mb-3">
+                                        <h6 class="fw-bold text-muted mb-3">Disponibilidad</h6>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label asp-for="AvailableFrom" class="form-label fw-bold">Disponible Desde</label>
+                                        <input asp-for="AvailableFrom" type="date" class="form-control" required 
+                                               min="@DateTime.Now.ToString("yyyy-MM-dd")" max="2030-12-31" />
+                                        <span asp-validation-for="AvailableFrom" class="text-danger"></span>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label asp-for="AvailableTo" class="form-label fw-bold">Disponible Hasta</label>
+                                        <input asp-for="AvailableTo" type="date" class="form-control" required 
+                                               min="@DateTime.Now.ToString("yyyy-MM-dd")" max="2030-12-31" />
+                                        <span asp-validation-for="AvailableTo" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="row mt-3">
+                                    <div class="col-md-12">
+                                        <div class="form-check">
+                                            <input asp-for="CategoryData.WithOperator" class="form-check-input" type="checkbox" />
+                                            <label asp-for="CategoryData.WithOperator" class="form-check-label fw-bold">Incluye Operador</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sidebar: Location & Photos -->
+                    <div class="col-md-4">
+                        <div class="card shadow-sm border-0 mb-4">
+                            <div class="card-header bg-white py-3">
+                                <h5 class="mb-0 fw-bold">Ubicación</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                <!-- Map Container -->
+                                <div class="mb-3">
+                                    <div id="locationMap" style="height: 300px; width: 100%; border-radius: 8px; border: 1px solid #dee2e6;"></div>
+                                    <div id="locationStatus" style="margin-top: 8px; font-weight: 600; color: #2e7d32;"></div>
+                                </div>
+
+                                <!-- Location Controls -->
+                                <div class="row mb-3">
+                                    <div class="col-md-6 mb-2">
+                                        <button type="button" id="btnGetCurrentLocation" class="btn btn-primary btn-sm w-100">
+                                            <i class="bi bi-geo-alt-fill me-2"></i>Usar mi Ubicación Actual
+                                        </button>
+                                    </div>
+                                    <div class="col-md-6 mb-2">
+                                        <button type="button" id="btnSelectLocation" class="btn btn-success btn-sm w-100">
+                                            <i class="bi bi-check-circle me-2"></i>Seleccionar
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Coordinates Inputs (Hidden - se llenan automáticamente) -->
+                                <input type="hidden" asp-for="Location.Latitude" id="inputLatitude" />
+                                <input type="hidden" asp-for="Location.Longitude" id="inputLongitude" />
+                            </div>
+                        </div>
+
+                        <div class="card shadow-sm border-0 mb-4">
+                            <div class="card-header bg-white py-3">
+                                <h5 class="mb-0 fw-bold">Fotos</h5>
+                            </div>
+                            <div class="card-body p-4">
+                                @if (Model.ExistingPhotos != null && Model.ExistingPhotos.Any())
+                                {
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Fotos Actuales</label>
+                                        <div class="row g-2">
+                                            @foreach (var photo in Model.ExistingPhotos)
+                                            {
+                                                <div class="col-md-4 col-sm-6">
+                                                    <div class="position-relative">
+                                                        <img src="@photo" class="img-thumbnail w-100" style="height: 150px; object-fit: cover;" alt="Foto" onerror="this.src='https://via.placeholder.com/150?text=Error'"/>
+                                                        <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1 delete-photo-btn" data-photo-url="@photo" style="border-radius: 50%; width: 30px; height: 30px; padding: 0;">
+                                                            <i class="bi bi-x"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                                <div class="mb-3">
+                                    <label asp-for="NewPhotos" class="form-label fw-bold">Subir nuevas fotos</label>
+                                    <input asp-for="NewPhotos" class="form-control" type="file" multiple accept="image/*" />
+                                </div>
+                                <small class="text-muted">Formatos: JPG, PNG. Máx 5MB.</small>
+                                <input type="hidden" name="PhotosToDelete" id="photosToDelete" value="" />
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg shadow-sm" id="btnSaveChanges" onclick="disableSubmitButton(this);">Guardar Cambios</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <!-- Modal de confirmación de cambio de ubicación -->
+    <div class="modal fade" id="locationChangeModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmar Cambio de Ubicación</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>¿Deseas cambiar la ubicación?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelLocationChange">No</button>
+                    <button type="button" class="btn btn-primary" id="confirmLocationChange">Sí</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Google Maps JavaScript API -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=@googleMapsApiKey&libraries=places&loading=async&callback=initGoogleMap" async defer></script>
+    
+    <script>
+        let map, marker;
+        let originalLat = null;
+        let originalLng = null;
+        let currentLat = null;
+        let currentLng = null;
+        let pendingLat = null;
+        let pendingLng = null;
+        let mapInitialized = false;
+
+        // Initialize Google Map (called by Google Maps API callback)
+        window.initGoogleMap = function() {
+            // Check if map container exists
+            const mapContainer = document.getElementById('locationMap');
+            if (!mapContainer) {
+                console.error('Map container not found');
+                setTimeout(window.initGoogleMap, 100);
+                return;
+            }
+
+            // Check if Google Maps is loaded
+            if (typeof google === 'undefined' || typeof google.maps === 'undefined') {
+                console.error('Google Maps library not loaded');
+                setTimeout(window.initGoogleMap, 100);
+                return;
+            }
+
+            // Load existing coordinates from the form (coordenadas REALES de la máquina)
+            const latInput = document.getElementById('inputLatitude');
+            const lngInput = document.getElementById('inputLongitude');
+            
+            if (latInput && lngInput) {
+                const existingLat = parseFloat(latInput.value);
+                const existingLng = parseFloat(lngInput.value);
+                
+                // Usar coordenadas REALES de la máquina (no valores por defecto)
+                if (!isNaN(existingLat) && !isNaN(existingLng) && existingLat !== 0 && existingLng !== 0) {
+                    originalLat = existingLat;
+                    originalLng = existingLng;
+                    currentLat = existingLat;
+                    currentLng = existingLng;
+                    initializeMapWithLocation();
+                    return;
+                }
+            }
+
+            // Si no hay coordenadas, usar ubicación por defecto (Santa Cruz)
+            originalLat = -17.7833;
+            originalLng = -63.1821;
+            currentLat = originalLat;
+            currentLng = originalLng;
+            initializeMapWithLocation();
+        };
+
+        function initializeMapWithLocation() {
+            if (mapInitialized) return;
+            mapInitialized = true;
+
+            const mapContainer = document.getElementById('locationMap');
+            
+            // Create map con coordenadas REALES
+            map = new google.maps.Map(mapContainer, {
+                center: { lat: currentLat, lng: currentLng },
+                zoom: 15,
+                mapTypeControl: true,
+                streetViewControl: true,
+                fullscreenControl: true
+            });
+
+            // Crear marcador en la ubicación REAL
+            marker = new google.maps.Marker({
+                position: { lat: currentLat, lng: currentLng },
+                map: map,
+                draggable: true,
+                title: 'Arrastra para cambiar la ubicación'
+            });
+
+            // Actualizar coordenadas cuando el marcador se arrastra
+            marker.addListener('dragend', function() {
+                const position = marker.getPosition();
+                const newLat = position.lat();
+                const newLng = position.lng();
+                
+                // Verificar si la ubicación cambió
+                if (Math.abs(newLat - originalLat) > 0.0001 || Math.abs(newLng - originalLng) > 0.0001) {
+                    // Mostrar modal de confirmación
+                    pendingLat = newLat;
+                    pendingLng = newLng;
+                    const modal = new bootstrap.Modal(document.getElementById('locationChangeModal'));
+                    modal.show();
+                } else {
+                    // Mismo lugar, solo actualizar
+                    updateCoordinates(newLat, newLng);
+                }
+            });
+
+            // Actualizar coordenadas cuando se hace clic en el mapa
+            map.addListener('click', function(e) {
+                const lat = e.latLng.lat();
+                const lng = e.latLng.lng();
+                
+                // Verificar si la ubicación cambió
+                if (Math.abs(lat - originalLat) > 0.0001 || Math.abs(lng - originalLng) > 0.0001) {
+                    // Mostrar modal de confirmación
+                    pendingLat = lat;
+                    pendingLng = lng;
+                    const modal = new bootstrap.Modal(document.getElementById('locationChangeModal'));
+                    modal.show();
+                } else {
+                    // Mismo lugar, solo actualizar marcador
+                    marker.setPosition({ lat: lat, lng: lng });
+                    updateCoordinates(lat, lng);
+                }
+            });
+
+            // Variable para marcar si la ubicación fue modificada
+            let ubicacionModificada = false;
+
+            // Configurar botón de confirmación del modal
+            document.getElementById('confirmLocationChange').addEventListener('click', function() {
+                if (pendingLat !== null && pendingLng !== null) {
+                    marker.setPosition({ lat: pendingLat, lng: pendingLng });
+                    updateCoordinates(pendingLat, pendingLng);
+                    ubicacionModificada = true; // Marcar que la ubicación fue modificada
+                    
+                    // Actualizar campo hidden para indicar que la ubicación fue modificada
+                    const ubicacionModificadaInput = document.getElementById('UbicacionModificada');
+                    if (ubicacionModificadaInput) {
+                        ubicacionModificadaInput.value = 'true';
+                    }
+                    
+                    pendingLat = null;
+                    pendingLng = null;
+                }
+                bootstrap.Modal.getInstance(document.getElementById('locationChangeModal')).hide();
+            });
+
+            // Configurar botón "No" del modal (restaurar ubicación original)
+            document.getElementById('cancelLocationChange').addEventListener('click', function() {
+                if (pendingLat !== null && pendingLng !== null) {
+                    // Restaurar marcador a la ubicación original
+                    marker.setPosition({ lat: originalLat, lng: originalLng });
+                    map.setCenter({ lat: originalLat, lng: originalLng });
+                    updateCoordinates(originalLat, originalLng);
+                    pendingLat = null;
+                    pendingLng = null;
+                }
+                bootstrap.Modal.getInstance(document.getElementById('locationChangeModal')).hide();
+            });
+            
+            // También restaurar al cerrar el modal sin confirmar
+            document.getElementById('locationChangeModal').addEventListener('hidden.bs.modal', function() {
+                if (pendingLat !== null && pendingLng !== null) {
+                    // Restaurar marcador a la ubicación original
+                    marker.setPosition({ lat: originalLat, lng: originalLng });
+                    map.setCenter({ lat: originalLat, lng: originalLng });
+                    updateCoordinates(originalLat, originalLng);
+                    pendingLat = null;
+                    pendingLng = null;
+                }
+            });
+
+            // Setup get current location button
+            setupGetCurrentLocation();
+            setupSelectLocation();
+        }
+
+        function updateCoordinates(lat, lng) {
+            const latInput = document.getElementById('inputLatitude');
+            const lngInput = document.getElementById('inputLongitude');
+            if (latInput && lngInput) {
+                latInput.value = lat.toFixed(6);
+                lngInput.value = lng.toFixed(6);
+                
+                // Mostrar mensaje de ubicación seleccionada
+                const locationStatus = document.getElementById("locationStatus");
+                if (locationStatus) {
+                    locationStatus.innerText = `✓ Ubicación seleccionada correctamente.\nLat: ${lat.toFixed(6)}\nLng: ${lng.toFixed(6)}`;
+                    locationStatus.style.color = "#2e7d32";
+                }
+            }
+        }
+
+        function setupGetCurrentLocation() {
+            const btn = document.getElementById('btnGetCurrentLocation');
+            if (!btn) return;
+            
+            btn.addEventListener('click', function() {
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                        function(position) {
+                            const lat = position.coords.latitude;
+                            const lng = position.coords.longitude;
+                            
+                            // Verificar si la ubicación cambió
+                            if (Math.abs(lat - originalLat) > 0.0001 || Math.abs(lng - originalLng) > 0.0001) {
+                                pendingLat = lat;
+                                pendingLng = lng;
+                                const modal = new bootstrap.Modal(document.getElementById('locationChangeModal'));
+                                modal.show();
+                            } else {
+                                marker.setPosition({ lat: lat, lng: lng });
+                                map.setCenter({ lat: lat, lng: lng });
+                                updateCoordinates(lat, lng);
+                            }
+                        },
+                        function(error) {
+                            const locationStatus = document.getElementById("locationStatus");
+                            if (locationStatus) {
+                                locationStatus.innerText = "⚠ No se pudo obtener tu ubicación.";
+                                locationStatus.style.color = "#d32f2f";
+                            }
+                        }
+                    );
+                }
+            });
+        }
+
+        function setupSelectLocation() {
+            const btn = document.getElementById('btnSelectLocation');
+            if (!btn) return;
+            
+            btn.addEventListener('click', function() {
+                if (!marker) {
+                    const locationStatus = document.getElementById("locationStatus");
+                    if (locationStatus) {
+                        locationStatus.innerText = "⚠ Por favor, primero selecciona una ubicación en el mapa.";
+                        locationStatus.style.color = "#d32f2f";
+                    }
+                    return;
+                }
+                
+                const position = marker.getPosition();
+                const lat = position.lat();
+                const lng = position.lng();
+                updateCoordinates(lat, lng);
+            });
+        }
+
+        // Deshabilitar botón para evitar doble envío
+        function disableSubmitButton(button) {
+            if (button) {
+                button.disabled = true;
+                const originalText = button.innerHTML;
+                button.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Guardando...';
+                // Si la validación falla, restaurar el botón después de un tiempo
+                setTimeout(function() {
+                    if (button.disabled) {
+                        button.disabled = false;
+                        button.innerHTML = originalText;
+                    }
+                }, 5000);
+            }
+        }
+
+        // Manejar eliminación de fotos
+        document.addEventListener('DOMContentLoaded', function() {
+            const deleteButtons = document.querySelectorAll('.delete-photo-btn');
+            const photosToDeleteInput = document.getElementById('photosToDelete');
+            let photosToDelete = [];
+
+            deleteButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const photoUrl = this.getAttribute('data-photo-url');
+                    if (confirm('¿Está seguro de que desea eliminar esta foto?')) {
+                        photosToDelete.push(photoUrl);
+                        if (photosToDeleteInput) {
+                            photosToDeleteInput.value = JSON.stringify(photosToDelete);
+                        }
+                        this.closest('.col-md-4').remove();
+                    }
+                });
+            });
+        });
+    </script>
+}

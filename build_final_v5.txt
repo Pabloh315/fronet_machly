@@ -1,0 +1,15 @@
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+c:\Users\PC\source\repos\Machily_Definitivo\Machly.Web\ViewModels\CreateMachineViewModel.cs(10,10): error CS0579: Atributo 'Required' duplicado [c:\Users\PC\source\repos\Machily_Definitivo\Machly.Web\Machly.Web.csproj]
+c:\Users\PC\source\repos\Machily_Definitivo\Machly.Web\ViewModels\CreateMachineViewModel.cs(14,10): error CS0579: Atributo 'Required' duplicado [c:\Users\PC\source\repos\Machily_Definitivo\Machly.Web\Machly.Web.csproj]
+
+ERROR al compilar.
+
+c:\Users\PC\source\repos\Machily_Definitivo\Machly.Web\ViewModels\CreateMachineViewModel.cs(10,10): error CS0579: Atributo 'Required' duplicado [c:\Users\PC\source\repos\Machily_Definitivo\Machly.Web\Machly.Web.csproj]
+c:\Users\PC\source\repos\Machily_Definitivo\Machly.Web\ViewModels\CreateMachineViewModel.cs(14,10): error CS0579: Atributo 'Required' duplicado [c:\Users\PC\source\repos\Machily_Definitivo\Machly.Web\Machly.Web.csproj]
+    0 Advertencia(s)
+    2 Errores
+
+Tiempo transcurrido 00:00:01.58
+
+Hay actualizaciones de carga de trabajo disponibles. Ejecute "dotnet workload list" para obtener más información.

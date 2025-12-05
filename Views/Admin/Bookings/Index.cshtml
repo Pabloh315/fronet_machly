@@ -1,0 +1,140 @@
+@model IEnumerable<Machly.Web.ViewModels.BookingViewModel>
+@{
+    ViewData["Title"] = "Gestión de Reservas";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<!-- Breadcrumbs -->
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Admin" asp-action="Dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Reservas</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Gestión de Reservas</h2>
+        <p class="text-muted mb-0">Historial y estado de alquileres</p>
+    </div>
+</div>
+
+<!-- Filters -->
+<partial name="~/Views/Admin/Bookings/_Filters.cshtml" model='new { 
+    ShowStatusFilter = true,
+    ShowDateFilter = true
+}' />
+
+<!-- Table -->
+<div class="card shadow-sm border-0 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-light">
+                <tr>
+                    <th class="ps-4 py-3 fw-bold text-dark">ID</th>
+                    <th class="py-3 fw-bold text-dark">Máquina</th>
+                    <th class="py-3 fw-bold text-dark">Cliente</th>
+                    <th class="py-3 fw-bold text-dark">Fechas</th>
+                    <th class="py-3 fw-bold text-dark">Total</th>
+                    <th class="py-3 fw-bold text-dark">Estado</th>
+                    <th class="pe-4 py-3 text-end fw-bold text-dark">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr class="hover-row">
+                            <td class="ps-4">
+                                <span class="text-muted small font-monospace">#@item.Id.Substring(0, Math.Min(8, item.Id.Length))...</span>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-light rounded p-2 me-2">
+                                        <i class="bi bi-truck text-secondary"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-0 fw-bold text-dark">@item.MachineTitle</h6>
+                                        <small class="text-muted">@item.MachineId.Substring(0, Math.Min(8, item.MachineId.Length))...</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div>
+                                    <h6 class="mb-0 fw-bold text-dark">@item.RenterName</h6>
+                                    <small class="text-muted">@item.RenterId.Substring(0, Math.Min(8, item.RenterId.Length))...</small>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="small">
+                                    <div><i class="bi bi-calendar-event me-1 text-primary"></i>@item.StartDate</div>
+                                    <div><i class="bi bi-calendar-check me-1 text-primary"></i>@item.EndDate</div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="fw-bold text-primary fs-5">Bs. @item.TotalPrice.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)</span>
+                            </td>
+                            <td>
+                                @{
+                                    var statusClass = item.Status switch
+                                    {
+                                        0 => "bg-warning", // Pending
+                                        1 => "bg-success", // Confirmed
+                                        2 => "bg-danger", // Canceled
+                                        3 => "bg-info", // Finished
+                                        _ => "bg-secondary"
+                                    };
+                                    var statusText = item.Status switch
+                                    {
+                                        0 => "Pendiente",
+                                        1 => "Confirmada",
+                                        2 => "Cancelada",
+                                        3 => "Finalizada",
+                                        _ => "Desconocido"
+                                    };
+                                }
+                                <span class="badge @statusClass text-white px-3 py-2">
+                                    @statusText
+                                </span>
+                            </td>
+                            <td class="pe-4 text-end">
+                                <div class="btn-group">
+                                    <a asp-action="Details" asp-route-id="@item.Id" 
+                                       class="btn btn-sm btn-outline-info border-0" title="Ver Detalles">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    @if (item.Status != 2 && item.Status != 3)
+                                    {
+                                        <form asp-action="Cancel" asp-route-id="@item.Id" method="post" class="d-inline" 
+                                              onsubmit="return confirm('¿Cancelar esta reserva?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger border-0" title="Cancelar">
+                                                <i class="bi bi-x-circle"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox display-6 d-block mb-2"></i>
+                            No se encontraron reservas.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .hover-row:hover {
+        background-color: rgba(139, 191, 39, 0.05) !important;
+    }
+</style>
+

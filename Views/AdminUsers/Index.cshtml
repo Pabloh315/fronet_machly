@@ -1,0 +1,189 @@
+@model IEnumerable<Machly.Web.ViewModels.UserViewModel>
+@{
+    ViewData["Title"] = "Gestión de Usuarios";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<!-- Breadcrumbs -->
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Admin" asp-action="Dashboard">Dashboard</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Usuarios</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Gestión de Usuarios</h2>
+        <p class="text-muted mb-0">Administra cuentas y verificaciones de usuarios</p>
+    </div>
+    <a asp-controller="Account" asp-action="Register" class="btn btn-primary shadow-sm">
+        <i class="bi bi-person-plus me-2"></i>Crear Usuario
+    </a>
+</div>
+
+    <!-- Filters -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label fw-bold small text-muted">Rol</label>
+                    <select name="role" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="0" selected="@(ViewBag.CurrentRole != null && (int)ViewBag.CurrentRole == 0)">Admin</option>
+                        <option value="1" selected="@(ViewBag.CurrentRole != null && (int)ViewBag.CurrentRole == 1)">Proveedor</option>
+                        <option value="2" selected="@(ViewBag.CurrentRole != null && (int)ViewBag.CurrentRole == 2)">Arrendador</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold small text-muted">Estado</label>
+                    <select name="verified" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="true" selected="@(ViewBag.CurrentVerified == true)">Verificado</option>
+                        <option value="false" selected="@(ViewBag.CurrentVerified == false)">No Verificado</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold small text-muted">Buscar</label>
+                    <input type="text" name="search" class="form-control" placeholder="Nombre o Email..." value="@ViewBag.CurrentSearch">
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-primary">Filtrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card shadow-sm border-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4 py-3">Usuario</th>
+                        <th class="py-3">Rol</th>
+                        <th class="py-3">Estado</th>
+                        <th class="pe-4 py-3 text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr class="hover-row">
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-light rounded-circle p-2 me-3 text-center d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                            @if (!string.IsNullOrEmpty(item.PhotoUrl))
+                                            {
+                                                <img src="@item.PhotoUrl" alt="@item.Name" class="rounded-circle" style="width: 100%; height: 100%; object-fit: cover;">
+                                            }
+                                            else
+                                            {
+                                                <i class="bi bi-person text-secondary fs-5"></i>
+                                            }
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0 fw-bold text-dark">@item.Name @item.Lastname</h6>
+                                            <small class="text-muted">@item.Email</small>
+                                            @if (!string.IsNullOrEmpty(item.Phone))
+                                            {
+                                                <br><small class="text-muted"><i class="bi bi-telephone me-1"></i>@item.Phone</small>
+                                            }
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (item.Role == "Admin" || item.Role == "0")
+                                    {
+                                        <span class="badge bg-secondary text-white px-3 py-2"><i class="bi bi-shield-check me-1"></i>Admin</span>
+                                    }
+                                    else if (item.Role == "Provider" || item.Role == "1")
+                                    {
+                                        <span class="badge text-white px-3 py-2" style="background-color: var(--primary-green) !important;"><i class="bi bi-truck me-1"></i>Proveedor</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-info text-white px-3 py-2"><i class="bi bi-person me-1"></i>Arrendador</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.Verified)
+                                    {
+                                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-10 px-3 py-2">
+                                            <i class="bi bi-check-circle me-1"></i>Verificado
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-10 px-3 py-2">
+                                            <i class="bi bi-clock me-1"></i>Pendiente
+                                        </span>
+                                    }
+                                </td>
+                                <td class="pe-4 text-end">
+                                    <div class="btn-group">
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info border-0" title="Ver Detalles"><i class="bi bi-eye"></i></a>
+                                        <form asp-action="Verify" asp-route-id="@item.Id" method="post" class="d-inline">
+                                            <input type="hidden" name="verified" value="@(!item.Verified ? "true" : "false")" />
+                                            <button type="submit" class="btn btn-sm @(!item.Verified ? "btn-success" : "btn-warning") border-0" title="@(!item.Verified ? "Verificar" : "Desverificar")">
+                                                <i class="bi @(!item.Verified ? "bi-check-lg" : "bi-x-lg")"></i>
+                                            </button>
+                                        </form>
+                                        <button type="button" class="btn btn-sm btn-outline-danger border-0" onclick="confirmDeleteUser('@item.Id', '@(item.Name + " " + item.Lastname)')" title="Eliminar"><i class="bi bi-trash"></i></button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox display-6 d-block mb-2"></i>
+                                <div>No se encontraron usuarios.</div>
+                                @if (TempData["ErrorMessage"] != null)
+                                {
+                                    <div class="alert alert-danger mt-3">
+                                        <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+                                    </div>
+                                }
+                                <small class="text-muted d-block mt-2">Total en modelo: @(Model?.Count() ?? 0)</small>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function confirmDeleteUser(id, name) {
+            // Set modal content
+            document.getElementById('deleteModalMessage').textContent = `¿Está seguro de eliminar al usuario "${name}" permanentemente?`;
+            
+            // Set confirm action
+            document.getElementById('confirmDeleteBtn').onclick = function() {
+                // Create a form and submit it
+                var form = document.createElement('form');
+                form.method = 'post';
+                form.action = '/AdminUsers/Delete/' + id;
+                document.body.appendChild(form);
+                form.submit();
+            };
+            
+            // Show modal
+            var modal = new bootstrap.Modal(document.getElementById('deleteConfirmModal'));
+            modal.show();
+        }
+    </script>
+}
+
+<style>
+    .hover-row:hover {
+        background-color: rgba(139, 191, 39, 0.05) !important;
+    }
+</style>

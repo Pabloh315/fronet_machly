@@ -1,0 +1,210 @@
+@model Machly.Web.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-0" style="color: var(--dark-green);">Dashboard</h2>
+            <p class="text-muted small mb-0">Resumen en tiempo real</p>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4" id="statsContainer">
+        <!-- Users -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted text-uppercase small fw-bold mb-2">TOTAL USUARIOS</h6>
+                            <h2 class="fw-bold mb-0" style="font-size: 2.5rem; color: var(--charcoal);" id="totalUsers">@Model.Stats.TotalUsers</h2>
+                        </div>
+                        <div class="bg-light rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="bi bi-people-fill fs-4" style="color: var(--charcoal);"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Machines -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted text-uppercase small fw-bold mb-2">TOTAL MÁQUINAS</h6>
+                            <h2 class="fw-bold mb-0" style="font-size: 2.5rem; color: var(--charcoal);" id="totalMachines">@Model.Stats.TotalMachines</h2>
+                        </div>
+                        <div class="bg-light rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="bi bi-truck fs-4" style="color: var(--charcoal);"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Bookings -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted text-uppercase small fw-bold mb-2">TOTAL RESERVAS</h6>
+                            <h2 class="fw-bold mb-0" style="font-size: 2.5rem; color: var(--charcoal);" id="totalBookings">@Model.Stats.TotalBookings</h2>
+                        </div>
+                        <div class="bg-light rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="bi bi-calendar-check fs-4" style="color: var(--charcoal);"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Revenue -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(135deg, #FFC107 0%, #FFB300 100%);">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white text-uppercase small fw-bold mb-2" style="opacity: 0.9;">INGRESOS EST.</h6>
+                            <h2 class="fw-bold mb-0 text-white" style="font-size: 2rem;" id="totalRevenue">Bs. @Model.Stats.TotalRevenue.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)</h2>
+                        </div>
+                        <div class="bg-white bg-opacity-20 rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                            <i class="bi bi-cash-coin fs-4 text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Popular Categories Chart -->
+        <div class="col-lg-6">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <h5 class="mb-0 fw-bold">Categorías Populares</h5>
+                </div>
+                <div class="card-body d-flex align-items-center justify-content-center" style="min-height: 300px;">
+                    <canvas id="categoriesChart" style="max-height: 250px;"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Booked Machines -->
+        <div class="col-lg-6">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <h5 class="mb-0 fw-bold">Máquinas Más Reservadas</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="ps-4 fw-bold">Máquina</th>
+                                    <th class="text-center fw-bold">Reservas</th>
+                                </tr>
+                            </thead>
+                            <tbody id="topMachinesTable">
+                                @if (Model.TopBookedMachines != null && Model.TopBookedMachines.Any())
+                                {
+                                    @foreach (var item in Model.TopBookedMachines)
+                                    {
+                                        <tr>
+                                            <td class="ps-4 fw-bold">@item.Title</td>
+                                            <td class="text-center"><span class="badge bg-primary rounded-pill">@item.BookingsCount</span></td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="2" class="text-center py-5 text-muted">
+                                            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                            No hay datos suficientes.
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Chart.js Initialization
+        const ctx = document.getElementById('categoriesChart').getContext('2d');
+        
+        // Data from Model
+        const categories = @Html.Raw(Json.Serialize(Model.PopularCategories.Select(x => x.Category)));
+        const counts = @Html.Raw(Json.Serialize(Model.PopularCategories.Select(x => x.Count)));
+
+        const categoriesChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: categories.length > 0 ? categories : ['Sin datos'],
+                datasets: [{
+                    data: counts.length > 0 ? counts : [1],
+                    backgroundColor: [
+                        '#8BCF27', // Primary Green
+                        '#0E5C3A', // Dark Green
+                        '#A8D165', // Light Green
+                        '#4B4B4B', // Charcoal
+                        '#D9D9D9', // Grey
+                        '#FFC107', // Yellow
+                        '#17a2b8'  // Cyan
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            padding: 15,
+                            font: {
+                                size: 12,
+                                family: 'Poppins'
+                            }
+                        }
+                    },
+                    tooltip: {
+                        enabled: categories.length > 0
+                    }
+                }
+            }
+        });
+
+        function sendGlobalNotification() {
+            // In a real app, this would call an API endpoint
+            alert("Notificación global enviada a todos los usuarios.");
+        }
+
+        // Polling for Stats
+        setInterval(function() {
+            fetch('/Admin/GetStats')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('totalUsers').innerText = data.totalUsers;
+                    document.getElementById('totalMachines').innerText = data.totalMachines;
+                    document.getElementById('totalBookings').innerText = data.totalBookings;
+                    
+                    // Format currency
+                    const revenue = new Intl.NumberFormat('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(data.totalRevenue);
+                    document.getElementById('totalRevenue').innerText = revenue;
+                })
+                .catch(error => console.error('Error polling stats:', error));
+        }, 15000); // 15 seconds
+    </script>
+}

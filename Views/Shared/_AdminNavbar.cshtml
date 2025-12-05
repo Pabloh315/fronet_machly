@@ -1,0 +1,41 @@
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+
+<nav class="admin-navbar fixed-top">
+    <div class="container-fluid d-flex justify-content-between align-items-center h-100 px-4">
+        <div class="nav-left d-flex align-items-center gap-3">
+            <button id="adminSidebarToggle" class="btn btn-link text-white p-0 border-0">
+                <i class="bi bi-list fs-4"></i>
+            </button>
+            <a class="navbar-brand d-flex align-items-center gap-2" asp-controller="Admin" asp-action="Dashboard">
+                <img src="~/assets/logo-machly.png" alt="Machly" height="32" class="d-inline-block align-text-top" style="filter: brightness(0) invert(1);" />
+                <span class="nav-title text-white fw-bold">Machly Admin</span>
+            </a>
+        </div>
+
+        <div class="nav-links d-flex gap-4">
+            <a asp-controller="AdminUsers" asp-action="Index" class="nav-item text-white text-decoration-none d-flex align-items-center gap-2">
+                <i class="bi bi-people"></i> Usuarios
+            </a>
+            <a asp-controller="AdminMachines" asp-action="Index" class="nav-item text-white text-decoration-none d-flex align-items-center gap-2">
+                <i class="bi bi-truck"></i> Maquinarias
+            </a>
+            <a asp-controller="AdminBookings" asp-action="Index" class="nav-item text-white text-decoration-none d-flex align-items-center gap-2">
+                <i class="bi bi-calendar-check"></i> Reservas
+            </a>
+        </div>
+
+        <div class="nav-right">
+            <div class="dropdown">
+                <a class="text-white text-decoration-none dropdown-toggle fw-medium" href="#" role="button" id="adminDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    Admin <i class="bi bi-person-circle ms-1"></i>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" aria-labelledby="adminDropdown">
+                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Dashboard">Dashboard</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-danger" asp-controller="Account" asp-action="Logout">Cerrar Sesión</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>

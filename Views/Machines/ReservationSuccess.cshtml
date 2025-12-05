@@ -1,0 +1,41 @@
+@{
+    ViewData["Title"] = "Reserva Exitosa";
+    Layout = "~/Views/Shared/_InternalLayout.cshtml";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0 text-center">
+                <div class="card-body p-5">
+                    <div class="mb-4">
+                        <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
+                    </div>
+                    
+                    <h2 class="fw-bold text-success mb-3">¡Reserva Creada Exitosamente!</h2>
+                    
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success" role="alert">
+                            <i class="bi bi-info-circle me-2"></i>@TempData["Success"]
+                        </div>
+                    }
+                    
+                    <p class="text-muted mb-4">
+                        Tu reserva ha sido procesada correctamente. Puedes ver el detalle de tu reserva en la sección de "Mis Reservas".
+                    </p>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                        <a asp-action="Index" asp-controller="MyBookings" class="btn btn-primary btn-lg">
+                            <i class="bi bi-calendar-check me-2"></i>Ver Mis Reservas
+                        </a>
+                        <a asp-action="Index" asp-controller="Machines" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-arrow-left me-2"></i>Volver a Máquinas
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

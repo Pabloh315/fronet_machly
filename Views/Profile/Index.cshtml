@@ -1,0 +1,72 @@
+@model Machly.Web.ViewModels.ProfileViewModel
+@{
+    ViewData["Title"] = "Mi Perfil";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h2 class="fw-bold mb-4">Mi Perfil</h2>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <div class="card shadow-sm border-0 overflow-hidden">
+                <div class="card-body p-0">
+                    <div class="bg-light p-4 text-center border-bottom">
+                        <div class="position-relative d-inline-block mb-3">
+                            <img src="@(string.IsNullOrEmpty(Model.PhotoUrl) ? "https://via.placeholder.com/150" : Model.PhotoUrl)" class="rounded-circle object-fit-cover border border-4 border-white shadow-sm" width="120" height="120" alt="Profile Photo">
+                            @if (Model.Verified)
+                            {
+                                <span class="position-absolute bottom-0 end-0 bg-success text-white rounded-circle p-1 border border-2 border-white" title="Verificado">
+                                    <i class="bi bi-check-lg"></i>
+                                </span>
+                            }
+                        </div>
+                        <h4 class="fw-bold mb-1">@Model.Name @Model.Lastname</h4>
+                        <p class="text-muted mb-0">@Model.Email</p>
+                        <span class="badge bg-secondary mt-2">@(Model.Role == "Provider" || Model.Role == "1" ? "Proveedor" : (Model.Role == "Admin" || Model.Role == "0" ? "Admin" : "Usuario"))</span>
+                    </div>
+
+                    <div class="p-4">
+                        <form asp-action="Update" method="post" enctype="multipart/form-data">
+                            <input type="hidden" asp-for="Id" />
+                            <input type="hidden" asp-for="Email" />
+                            <input type="hidden" asp-for="Role" />
+                            <input type="hidden" asp-for="Verified" />
+
+                            <h5 class="fw-bold mb-3">Información Personal</h5>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label asp-for="Name" class="form-label fw-bold">Nombre</label>
+                                    <input asp-for="Name" class="form-control" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="Lastname" class="form-label fw-bold">Apellido</label>
+                                    <input asp-for="Lastname" class="form-control" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="Phone" class="form-label fw-bold">Teléfono</label>
+                                    <input asp-for="Phone" class="form-control" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="Photo" class="form-label fw-bold">Actualizar Foto</label>
+                                    <input asp-for="Photo" class="form-control" type="file" accept="image/*" />
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-end">
+                                <button type="submit" class="btn btn-primary px-4 shadow-sm">Guardar Cambios</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

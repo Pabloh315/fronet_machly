@@ -1,0 +1,202 @@
+/* Global Styles */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --primary-green: #8BBF27;
+    --dark-green: #0E5C3A;
+    --light-green: #A8D165;
+    --charcoal: #4B4B4B;
+    --medium-grey: #7B7B7B;
+    --light-grey: #D9D9D9;
+    --soft-bg: #F3F4ED;
+    --white: #ffffff;
+    --danger: #dc3545;
+    --bs-font-sans-serif: 'Poppins', sans-serif;
+}
+
+body {
+    font-family: var(--bs-font-sans-serif);
+    background-color: var(--soft-bg);
+    color: var(--charcoal);
+}
+
+/* Typography */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-weight: 600;
+    color: var(--dark-green);
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: var(--primary-green);
+    border-color: var(--primary-green);
+    color: var(--white);
+    font-weight: 500;
+    border-radius: 8px;
+    padding: 0.5rem 1.5rem;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    background-color: var(--dark-green);
+    border-color: var(--dark-green);
+}
+
+.btn-outline-primary {
+    color: var(--primary-green);
+    border-color: var(--primary-green);
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--primary-green);
+    color: var(--white);
+}
+
+/* Cards */
+.card {
+    border: 1px solid var(--light-grey);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    background-color: var(--white);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+    background-color: var(--white);
+    border-bottom: 1px solid var(--light-grey);
+    font-weight: 600;
+    border-radius: 12px 12px 0 0 !important;
+}
+
+/* Navbar */
+.navbar-machly {
+    background-color: var(--dark-green);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.navbar-brand {
+    font-weight: 700;
+    color: var(--white) !important;
+    font-size: 1.5rem;
+}
+
+.nav-link {
+    color: rgba(255, 255, 255, 0.9) !important;
+    font-weight: 500;
+}
+
+.nav-link:hover {
+    color: var(--primary-green) !important;
+}
+
+/* Sidebar (if used) */
+.sidebar {
+    background-color: var(--white);
+    border-right: 1px solid var(--light-grey);
+    height: 100vh;
+}
+
+/* Modals */
+.modal-content {
+    border-radius: 16px;
+    border: none;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+.modal-header {
+    border-bottom: 1px solid var(--light-grey);
+}
+
+.modal-footer {
+    border-top: 1px solid var(--light-grey);
+}
+
+/* Utilities */
+.text-primary {
+    color: var(--primary-green) !important;
+}
+
+.text-dark-green {
+    color: var(--dark-green) !important;
+}
+
+.bg-soft {
+    background-color: var(--soft-bg) !important;
+}
+
+.bg-dark-green {
+    background-color: var(--dark-green) !important;
+}
+
+.rounded-xl {
+    border-radius: 16px !important;
+}
+
+/* Dashboard Counters */
+.stats-card {
+    border-left: 4px solid var(--primary-green);
+}
+
+.stats-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: rgba(139, 191, 39, 0.1);
+    color: var(--primary-green);
+    font-size: 1.5rem;
+}
+
+/* Tables */
+.table thead th {
+    background-color: var(--soft-bg);
+    color: var(--charcoal);
+    font-weight: 600;
+    border-bottom: 2px solid var(--light-grey);
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(139, 191, 39, 0.05);
+}
+
+/* Toast */
+.toast-container {
+    z-index: 1060;
+}
+
+/* Admin Navbar */
+.admin-navbar {
+    background-color: var(--dark-green);
+    height: 76px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 1030;
+}
+
+.admin-navbar .nav-item {
+    font-weight: 500;
+    transition: color 0.3s ease;
+    font-size: 0.95rem;
+}
+
+.admin-navbar .nav-item:hover {
+    color: var(--light-green) !important;
+}
+
+.admin-navbar .dropdown-toggle:hover {
+    color: var(--light-green) !important;
+}
+
+.admin-navbar .nav-logo {
+    filter: brightness(0) invert(1);
+}

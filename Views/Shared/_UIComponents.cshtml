@@ -1,0 +1,50 @@
+@* UI Components Reutilizables *@
+@* Badges, Cards, Buttons, etc. *@
+@* Nota: Los helpers se han convertido a funciones estáticas o se usan directamente en las vistas *@
+
+@functions {
+    public static string GetRoleBadgeHtml(int role)
+    {
+        return role switch
+        {
+            0 => "<span class=\"badge bg-secondary\"><i class=\"bi bi-shield-check me-1\"></i>Admin</span>",
+            1 => "<span class=\"badge bg-success\"><i class=\"bi bi-truck me-1\"></i>Proveedor</span>",
+            2 => "<span class=\"badge bg-info\"><i class=\"bi bi-person me-1\"></i>Arrendador</span>",
+            _ => "<span class=\"badge bg-secondary\">Desconocido</span>"
+        };
+    }
+
+    public static string GetStatusBadgeHtml(bool isActive, string activeText = "Activo", string inactiveText = "Inactivo")
+    {
+        if (isActive)
+        {
+            return $"<span class=\"badge bg-success\"><i class=\"bi bi-check-circle me-1\"></i>{activeText}</span>";
+        }
+        else
+        {
+            return $"<span class=\"badge bg-danger\"><i class=\"bi bi-x-circle me-1\"></i>{inactiveText}</span>";
+        }
+    }
+
+    public static string GetVerifiedBadgeHtml(bool verified)
+    {
+        if (verified)
+        {
+            return "<span class=\"badge bg-success\"><i class=\"bi bi-check-circle-fill me-1\"></i>Verificado</span>";
+        }
+        else
+        {
+            return "<span class=\"badge bg-warning text-dark\"><i class=\"bi bi-exclamation-circle me-1\"></i>No Verificado</span>";
+        }
+    }
+}
+
+<style>
+    .hover-lift {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .hover-lift:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.1) !important;
+    }
+</style>
